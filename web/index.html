@@ -22,6 +22,7 @@ header p{margin:0;color:var(--mute);font-size:15px}
 .main{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.main{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}.stage{position:sticky;top:12px}}
 .stage{background:var(--stage);border-radius:14px;overflow:hidden;position:relative;height:min(70vh,640px);min-height:360px}
+@media(min-width:900px){.stage{position:sticky;top:12px}}
 @media(max-width:899px){.stage{height:56vh;min-height:320px}}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .tag{position:absolute;left:14px;top:12px;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--bg) 85%,transparent);padding:6px 10px;border-radius:8px}
@@ -51,7 +52,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
 .field>span{font-size:15px}
 .field input[type=text],select{font:16px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
 .dis{opacity:.45;pointer-events:none}
-.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
 .tier{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);cursor:pointer;text-align:left;color:var(--ink);font:inherit}
 .tier[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
 .tier .q{font-size:14px;color:var(--mute)}
@@ -62,6 +63,14 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
 .sum td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sum tr:last-child td{border:0;font-weight:800}
 .note{font-size:13px;color:var(--mute);margin:0}
+.err{font-size:14px;color:#c0262d;margin:-4px 0 0}
+.opt{color:var(--mute);font-size:13px;font-weight:400}
+.up{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.up input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.upbtn{background:var(--blue);color:var(--blueInk);border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.up input:focus-visible+span,.upbtn:hover{filter:brightness(1.1)}
+#logoName{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.link{background:none;border:0;color:var(--blue);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:6px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:12px max(4vw,16px);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between;z-index:5}
 .bar b{font-size:24px;font-weight:800;white-space:nowrap}
 .bar span{font-size:15px;opacity:.85}
@@ -83,7 +92,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
     <div class="stage" id="stage">
       <div class="loading" id="loading">Loading 3D bag…</div>
       <canvas id="view" aria-label="3D preview of the bag"></canvas>
-      <div class="tag" id="dims">13 × 15 × 5 in</div>
+      <div class="tag" id="dims">16 × 18 × 5 in</div>
       <div class="hint">Drag to turn · scroll to zoom</div>
     </div>
 
@@ -109,16 +118,22 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
         <div class="seg" id="printed"></div>
         <div id="printOpts" style="display:grid;gap:12px">
           <div class="field"><span>Print sides</span><div class="seg" id="sides"></div></div>
-          <label class="field"><span>Print text</span><input type="text" id="txt" value="SHIVAM BAGS" maxlength="28"></label>
-          <div class="field"><span>Ink colour</span><div class="sw" id="inks"></div></div>
+          <div class="field"><span>Logo</span>
+            <div class="up"><label class="upbtn" for="logo">Upload logo</label><input type="file" id="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml"><span id="logoName">No logo yet. A PNG with a clear background looks best.</span><button type="button" class="link" id="logoClear" hidden>Remove</button></div>
+          </div>
+          <div class="row" id="logoSizeRow"><label for="logoSize">Logo size</label><div class="num"><input id="logoSizeN" type="number" min="30" max="100" step="5" value="70"><span>%</span></div><input class="sl" type="range" id="logoSize" min="30" max="100" step="5" value="70" aria-label="Logo size slider"></div>
+          <label class="field"><span>Brand name or slogan <small class="opt">optional, prints under the logo</small></span><input type="text" id="txt" value="SHIVAM BAGS" maxlength="40"></label>
+          <div class="field"><span>Ink colour for the text</span><div class="sw" id="inks"></div></div>
         </div>
       </fieldset>
 
       <fieldset>
         <legend>4. Quantity and price</legend>
         <div class="tiers" id="tiers"></div>
+        <div class="row"><label for="qty">Bags to order<small>minimum order 1,000 bags</small></label><div class="num"><input id="qty" type="number" min="1000" step="500" value="1000"></div></div>
+        <p class="err" id="qtyErr" hidden>Minimum order is 1,000 bags.</p>
         <table class="sum" id="sum"></table>
-        <p class="note">Sample rates for the preview. Real GSM rates and margins will replace them.</p>
+        <p class="note" id="pnote"></p>
       </fieldset>
     </form>
   </div>
@@ -135,7 +150,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
   </section>
 </div>
 
-<div class="bar" aria-live="polite"><span id="barL">500 bags · 13 × 15 × 5 in · 80 GSM</span><b id="barP">₹0</b></div>
+<div class="bar" aria-live="polite"><span id="barL">1,000 bags</span><b id="barP">₹0</b></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -145,11 +160,16 @@ const $ = id => document.getElementById(id);
 const PRESETS = [
   {n:'10×12×4',w:10,h:12,d:4},{n:'13×15×5',w:13,h:15,d:5},{n:'16×18×5',w:16,h:18,d:5},{n:'Cube 12',w:12,h:12,d:12},{n:'Flat 12×14',w:12,h:14,d:0}];
 // sample rates: ₹ per kg of fabric, by GSM grade
-const GSM = [{g:60,r:215},{g:70,r:210},{g:80,r:205},{g:90,r:200},{g:100,r:198},{g:120,r:195}];
-const COLORS = ['#1E3FC4','#2335B5','#1C8FE0','#D81E1E','#F5C800','#F07D1A','#8BC63E','#E3196B','#5B2C9E','#1A1A1A','#F2F2F2'];
-const INKS = ['#FFFFFF','#1A1A1A','#F5C800','#D81E1E','#1E3FC4'];
-const TIERS = [{q:100,m:.40},{q:500,m:.28},{q:1000,m:.20}];
-const S = {w:13,h:15,d:5,gsm:80,mat:'nw',color:'#1E3FC4',printed:true,sides:'single',txt:'SHIVAM BAGS',ink:'#FFFFFF',qty:500};
+const GSM = [60,70,80,90,100,120];
+const COLORS = ['#1E3FC4','#2335B5','#1C8FE0','#D81E1E','#F5C800','#F07D1A','#8BC63E','#E3196B','#5B2C9E','#1A1A1A','#FFFFFF'];
+const INKS = ['#1A1A1A','#FFFFFF','#F5C800','#D81E1E','#1E3FC4'];
+// ---- PRICING (edit here) ----
+// Confirmed by Shivam Bags: 16 x 18 x 5 in, 100 GSM, non-woven, without print, per bag.
+const REF = {w:16,h:18,d:5,gsm:100};
+const TIERS = [{q:1000,l:'1,000',r:17},{q:2000,l:'2,000',r:16.5},{q:5000,l:'5,000',r:15.5},{q:10000,l:'5,000+',min:5001,r:15.5}];
+// Not confirmed yet (sample values):
+const ADD = {laminatedPct:15, printPerSide:1.5};
+const S = {w:16,h:18,d:5,gsm:100,mat:'nw',color:'#FFFFFF',printed:false,sides:'single',txt:'SHIVAM BAGS',ink:'#1A1A1A',qty:1000,logo:null,logoSize:70};
 
 const seg = (el,name,items,val,on) => {
   el.innerHTML = items.map((it,i)=>`<input type="radio" name="${name}" id="${name}${i}" value="${it.v}" ${String(it.v)===String(val)?'checked':''}><label for="${name}${i}">${it.l}</label>`).join('');
@@ -160,14 +180,27 @@ const swatches = (el,list,val,on) => {
   el.addEventListener('click', e => { const c=e.target.dataset.c; if(!c) return; el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.c===c)); on(c); });
 };
 
-seg($('presets'),'pre',PRESETS.map((p,i)=>({v:i,l:p.n})),1,v=>{const p=PRESETS[v];S.w=p.w;S.h=p.h;S.d=p.d;syncSize();update(true)});
-seg($('gsm'),'gsm',GSM.map(x=>({v:x.g,l:`${x.g}`})),S.gsm,v=>{S.gsm=+v;update(true)});
-seg($('printed'),'pr',[{v:1,l:'Printed'},{v:0,l:'Without print'}],1,v=>{S.printed=v==='1';update(true)});
+seg($('presets'),'pre',PRESETS.map((p,i)=>({v:i,l:p.n})),2,v=>{const p=PRESETS[v];S.w=p.w;S.h=p.h;S.d=p.d;syncSize();update(true)});
+seg($('gsm'),'gsm',GSM.map(g=>({v:g,l:`${g}`})),S.gsm,v=>{S.gsm=+v;update(true)});
+seg($('printed'),'pr',[{v:1,l:'Printed'},{v:0,l:'Without print'}],0,v=>{S.printed=v==='1';update(true)});
 seg($('sides'),'sd',[{v:'single',l:'Single side'},{v:'double',l:'Double side'}],'single',v=>{S.sides=v;update(true)});
 swatches($('colors'),COLORS,S.color,c=>{S.color=c;update(true)});
 swatches($('inks'),INKS,S.ink,c=>{S.ink=c;update(true)});
 $('mat').addEventListener('change',e=>{S.mat=e.target.value;update(true)});
 $('txt').addEventListener('input',e=>{S.txt=e.target.value;update(true)});
+$('logo').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  if(!/^image\//.test(f.type)){ $('logoName').textContent='That file is not an image. Use PNG, JPG, WEBP or SVG.'; return; }
+  const rd=new FileReader();
+  rd.onload=()=>{ const im=new Image(); im.onload=()=>{ S.logo=im; $('logoName').textContent=f.name; $('logoClear').hidden=false; update(true); };
+    im.onerror=()=>{ $('logoName').textContent='Could not read that image. Try a PNG.'; }; im.src=rd.result; };
+  rd.readAsDataURL(f);
+});
+$('logoClear').addEventListener('click',()=>{ S.logo=null; $('logo').value=''; $('logoName').textContent='No logo yet. A PNG with a clear background looks best.'; $('logoClear').hidden=true; update(true); });
+const setLogo=v=>{ v=Math.min(100,Math.max(30,+v||70)); S.logoSize=v; $('logoSize').value=v; $('logoSizeN').value=v; update(true); };
+$('logoSize').addEventListener('input',e=>setLogo(e.target.value));
+$('logoSizeN').addEventListener('change',e=>setLogo(e.target.value));
+$('qty').addEventListener('input',e=>{ const v=Math.round(+e.target.value); const bad=!(v>=1000); $('qtyErr').hidden=!bad; if(!bad){ S.qty=v; renderPrice(); } });
 
 const lim = {w:[6,24],h:[6,24],d:[0,14]};
 ['w','h','d'].forEach(k=>{
@@ -177,46 +210,50 @@ const lim = {w:[6,24],h:[6,24],d:[0,14]};
 });
 function syncSize(skip){ ['w','h','d'].forEach(k=>{ if(k!==skip) $(k).value=S[k]; $(k+'r').value=S[k]; }); }
 
-// ---------- price (sample formula) ----------
-const inr = n => '₹' + n.toLocaleString('en-IN',{maximumFractionDigits: n<100?2:0, minimumFractionDigits: n<100?2:0});
+// ---------- price ----------
+const inr = n => '₹' + n.toLocaleString('en-IN',{maximumFractionDigits: n<1000?2:0, minimumFractionDigits: n<1000?2:0});
+function grams(o){ // fabric used by one bag, in grams
+  const handleLen = 2*2 + Math.PI*Math.sqrt(((o.w*0.21)**2 + 6.5**2)/2); // in, one strap
+  const area = 2*o.w*o.h + 2*o.d*o.h + o.w*o.d + 2*o.w + 2*o.d  // body + 1in hem
+             + 2*handleLen*1.25*2;                             // 2 handles, folded double
+  return area*0.00064516*o.gsm;
+}
+const tierFor = q => q>5000 ? TIERS[3] : q>=5000 ? TIERS[2] : q>=2000 ? TIERS[1] : TIERS[0];
 function price(qty){
-  const {w,h,d,gsm} = S;
-  const handleLen = 2*2 + Math.PI*Math.sqrt(((S.w*0.21)**2 + 6.5**2)/2); // in, one strap
-  const area = 2*w*h + 2*d*h + w*d + 2*w + 2*d   // body + 1" hem allowance
-             + 2*handleLen*1.25*2;               // 2 handles, folded double
-  const grams = area*0.00064516*gsm;
-  const rate = GSM.find(x=>x.g===gsm).r + (S.mat==='lam'?35:0);
-  const fabric = grams/1000*rate*1.08;           // 8% cutting waste
-  const stitch = 1.20 + 0.60;                    // body + handle stitching
+  const t = tierFor(qty), g = grams(S), ratio = g/grams(REF);
+  const base = t.r*ratio;                                    // confirmed rate, scaled by fabric weight
+  const lam = S.mat==='lam' ? base*ADD.laminatedPct/100 : 0;
   const sides = S.printed ? (S.sides==='double'?2:1) : 0;
-  const printPer = sides*1.00, setup = sides*600; // per bag ink + one-time screen per side
-  const cost = fabric + stitch + printPer + setup/qty;
-  const m = TIERS.find(t=>t.q===qty).m;
-  const each = cost*(1+m);
-  return {grams,fabric,stitch,printPer,setup,cost,each,total:each*qty,m};
+  const print = sides*ADD.printPerSide;
+  const each = base + lam + print;
+  return {t,grams:g,ratio,base,lam,print,sides,each,total:each*qty};
 }
 
 function renderPrice(){
-  $('tiers').innerHTML = TIERS.map(t=>{const p=price(t.q);return `<button type="button" class="tier" data-q="${t.q}" aria-pressed="${t.q===S.qty}"><div class="q">${t.q} bags</div><div class="p">${inr(p.each)}</div><div class="t">per bag · ${inr(Math.round(p.total))}</div></button>`}).join('');
-  const p = price(S.qty);
+  const cur = tierFor(S.qty);
+  $('tiers').innerHTML = TIERS.map(t=>{const p=price(t.min||t.q);return `<button type="button" class="tier" data-q="${t.q}" aria-pressed="${t===cur}"><div class="q">${t.l} bags</div><div class="p">${inr(p.each)}</div><div class="t">per bag</div></button>`}).join('');
+  if(document.activeElement!==$('qty')) $('qty').value = S.qty;
+  const p = price(S.qty), isRef = p.ratio>0.999 && p.ratio<1.001;
   $('sum').innerHTML = [
     ['Bag weight', `${p.grams.toFixed(1)} g`],
-    [`Fabric (${S.gsm} GSM)`, inr(p.fabric)],
-    ['Stitching', inr(p.stitch)],
-    ['Printing', S.printed ? `${inr(p.printPer + p.setup/S.qty)}` : '—'],
-    ['Margin', `${Math.round(p.m*100)}%`],
-    [`Total for ${S.qty} bags`, inr(Math.round(p.total))]
+    [`Rate for ${p.t.l} bags (16×18×5, 100 GSM)`, inr(p.t.r)],
+    ...(isRef ? [] : [[`Your size and GSM (${p.ratio.toFixed(2)}× fabric)`, inr(p.base)]]),
+    ...(p.lam ? [['Laminated (+'+ADD.laminatedPct+'%, sample)', inr(p.lam)]] : []),
+    ...(p.sides ? [[`Printing, ${p.sides===2?'both sides':'one side'} (sample)`, inr(p.print)]] : []),
+    ['Price per bag', inr(p.each)],
+    [`Total for ${S.qty.toLocaleString('en-IN')} bags`, inr(Math.round(p.total))]
   ].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
-  $('barL').textContent = `${S.qty} bags · ${S.w} × ${S.h} × ${S.d} in · ${S.gsm} GSM · ${S.printed?(S.sides==='double'?'double side':'single side'):'no print'} · ${inr(p.each)}/bag`;
+  $('pnote').textContent = 'Plain bag rates for 16×18×5 in at 100 GSM are Shivam Bags rates. Other sizes and GSM scale by fabric weight. Laminated and printing charges are sample values for now.';
+  $('barL').textContent = `${S.qty.toLocaleString('en-IN')} bags · ${S.w} × ${S.h} × ${S.d} in · ${S.gsm} GSM · ${S.printed?(S.sides==='double'?'double side print':'single side print'):'no print'} · ${inr(p.each)}/bag`;
   $('barP').textContent = inr(Math.round(p.total));
   $('dims').textContent = `${S.w} × ${S.h} × ${S.d} in`;
 }
-$('tiers').addEventListener('click',e=>{const b=e.target.closest('.tier'); if(!b) return; S.qty=+b.dataset.q; renderPrice();});
+$('tiers').addEventListener('click',e=>{const b=e.target.closest('.tier'); if(!b) return; S.qty=+b.dataset.q; $('qtyErr').hidden=true; renderPrice();});
 
 // ---------- 3D bag ----------
 let scene, camera, renderer, controls, bag;
 const U = 0.1; // scene units per inch
-function fabricCanvas(wIn,hIn,color,printText,ink,stitchTop){
+function fabricCanvas(wIn,hIn,color,printText,ink,stitchTop,logo){
   const px = 40, cw = Math.max(64,Math.round(wIn*px)), ch = Math.max(64,Math.round(hIn*px));
   const c = document.createElement('canvas'); c.width=cw; c.height=ch;
   const g = c.getContext('2d');
@@ -228,11 +265,20 @@ function fabricCanvas(wIn,hIn,color,printText,ink,stitchTop){
     g.strokeStyle='rgba(0,0,0,.28)'; g.setLineDash([6,5]); g.lineWidth=2;
     g.beginPath(); g.moveTo(0,px*0.9); g.lineTo(cw,px*0.9); g.stroke();
   }
+  g.setLineDash([]);
+  let textY = ch*0.52;
+  if(logo){
+    const k = S.logoSize/100, iw = logo.naturalWidth||300, ih = logo.naturalHeight||300;
+    const maxW = cw*0.72*k, maxH = ch*(printText?0.36:0.46)*k, f = Math.min(maxW/iw, maxH/ih);
+    const lw = iw*f, lh = ih*f, cy = printText ? ch*0.46 : ch*0.52;
+    g.drawImage(logo, (cw-lw)/2, cy-lh/2, lw, lh);
+    textY = cy + lh/2 + ch*0.07;
+  }
   if(printText){
-    g.setLineDash([]); g.fillStyle=ink; g.textAlign='center'; g.textBaseline='middle';
-    let fs = ch*0.12; g.font=`800 ${fs}px Figtree, sans-serif`;
-    const tw = g.measureText(printText).width; if(tw > cw*0.78) { fs *= cw*0.78/tw; g.font=`800 ${fs}px Figtree, sans-serif`; }
-    g.fillText(printText, cw/2, ch*0.52);
+    g.fillStyle=ink; g.textAlign='center'; g.textBaseline='middle';
+    let fs = ch*(logo?0.07:0.12); g.font=`800 ${fs}px Figtree, sans-serif`;
+    const tw = g.measureText(printText).width; if(tw > cw*0.8) { fs *= cw*0.8/tw; g.font=`800 ${fs}px Figtree, sans-serif`; }
+    g.fillText(printText, cw/2, Math.min(textY, ch*0.9));
   }
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
 }
@@ -261,13 +307,13 @@ function buildBag(){
   if(bag){ scene.remove(bag); bag.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
   bag = new THREE.Group();
   const W=S.w*U, H=S.h*U, D=Math.max(S.d,0.15)*U, dIn=Math.max(S.d,0.15);
-  const pr = S.printed && S.txt.trim() ? S.txt.trim() : '';
+  const pr = S.printed && S.txt.trim() ? S.txt.trim() : '', lg = S.printed ? S.logo : null;
   const bulge = (u,v) => Math.sin(Math.PI*v)*(1-u*u)*D*0.06;
   const fold  = (u,v) => -(1-u*u)*v*v*D*0.18;
 
-  const front = new THREE.Mesh(panel(S.w,S.h,16,16,bulge), mat(fabricCanvas(S.w,S.h,S.color,pr,S.ink,true)));
+  const front = new THREE.Mesh(panel(S.w,S.h,16,16,bulge), mat(fabricCanvas(S.w,S.h,S.color,pr,S.ink,true,lg)));
   front.position.set(0,H/2,D/2); bag.add(front);
-  const back = new THREE.Mesh(panel(S.w,S.h,16,16,bulge), mat(fabricCanvas(S.w,S.h,S.color,S.sides==='double'?pr:'',S.ink,true)));
+  const back = new THREE.Mesh(panel(S.w,S.h,16,16,bulge), mat(fabricCanvas(S.w,S.h,S.color,S.sides==='double'?pr:'',S.ink,true,S.sides==='double'?lg:null)));
   back.rotation.y=Math.PI; back.position.set(0,H/2,-D/2); bag.add(back);
   const sideTex = fabricCanvas(dIn,S.h,S.color,'',S.ink,true);
   [1,-1].forEach(s=>{
@@ -337,7 +383,8 @@ function update(rebuild){
   cancelAnimationFrame(pending); pending=requestAnimationFrame(()=>{ buildBag(); frame(); });
 }
 
-renderPrice();
+syncSize();
+update(false);
 try {
   if(!window.THREE || !THREE.OrbitControls) throw new Error('3D library did not load');
   initThree();

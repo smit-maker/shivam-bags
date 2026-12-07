@@ -702,5 +702,6 @@ try {
   initThree();
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(()=>{ buildBag(); frame(); });
 } catch(e){ $('loading').textContent = '3D preview could not start: ' + e.message; }
+if(/[?&]capture\b/.test(location.search)) window.__sb = { S, update, get camera(){return camera}, get controls(){return controls}, get renderer(){return renderer}, get scene(){return scene}, buildBag, frame };
 }
 </script>

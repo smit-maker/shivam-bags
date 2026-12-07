@@ -1,0 +1,124 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:SB;font-weight:600;src:url(baloo-2-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20B9,U+00D7}
+@font-face{font-family:SB;font-weight:800;src:url(baloo-2-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20B9,U+00D7}
+@font-face{font-family:SB;font-weight:600;src:url(baloo-2-devanagari-600-normal.woff2);unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+A8E0-A8FF}
+@font-face{font-family:SB;font-weight:800;src:url(baloo-2-devanagari-800-normal.woff2);unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+A8E0-A8FF}
+@font-face{font-family:SB;font-weight:600;src:url(baloo-bhai-2-gujarati-600-normal.woff2);unicode-range:U+0A80-0AFF,U+200C-200D}
+@font-face{font-family:SB;font-weight:800;src:url(baloo-bhai-2-gujarati-800-normal.woff2);unicode-range:U+0A80-0AFF,U+200C-200D}
+*{box-sizing:border-box;margin:0}
+body{background:#888;font-family:SB,sans-serif}
+.post{width:1080px;height:1350px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:64px 72px 0;margin-bottom:20px}
+.blue{background:#2335B5;color:#fff}.white{background:#F4F6FB;color:#141a3d}.yellow{background:#F5C800;color:#141a3d}
+.mark{display:flex;align-items:center;gap:16px;font-weight:800;font-size:34px;letter-spacing:.06em}
+.mark i{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:30px;letter-spacing:0}
+.blue .mark i{background:#F5C800;color:#2335B5}.white .mark i,.yellow .mark i{background:#2335B5;color:#fff}
+.white .mark{color:#2335B5}
+h1{font-weight:800;font-size:92px;line-height:1.08;margin-top:44px}
+h2{font-weight:800;font-size:72px;line-height:1.12;margin-top:6px}
+.blue h2{color:#F5C800}.white h2{color:#2335B5}.yellow h2{color:#2335B5}
+.sub{font-weight:600;font-size:36px;line-height:1.35;margin-top:22px;opacity:.92}
+.pic{flex:1;position:relative;min-height:0}
+.foot{height:128px;margin:0 -72px;padding:0 72px;display:flex;align-items:center;justify-content:space-between;font-weight:800}
+.blue .foot{background:#141f7a}.white .foot{background:#2335B5;color:#fff}.yellow .foot{background:#141a3d;color:#fff}
+.foot .ph{font-size:52px;letter-spacing:.02em}.foot .ph small{display:block;font-size:24px;font-weight:600;opacity:.8;letter-spacing:.04em;line-height:1}
+.foot .city{text-align:right;font-size:30px;line-height:1.25}.foot .city span{display:block;font-size:26px;font-weight:600;opacity:.85}
+img{display:block}
+/* post 1 */
+.p1 .pic img{position:absolute;right:10px;bottom:30px;height:104%}
+.p1 .tags{position:absolute;left:0;bottom:70px;display:grid;gap:14px}
+.tag{background:#fff;color:#2335B5;border-radius:999px;padding:10px 26px;font-weight:800;font-size:30px;width:max-content}
+/* post 2 */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 18px;align-items:end;padding:30px 0 34px;height:100%}
+.grid img{width:100%;height:330px;object-fit:contain;object-position:bottom}
+/* post 3 */
+.p3 .pic{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+.p3 .pic img{width:100%;max-height:720px;object-fit:contain}
+.pts{display:grid;gap:26px}
+.pt{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:start}
+.pt b{width:56px;height:56px;border-radius:50%;background:#2335B5;color:#fff;display:grid;place-items:center;font-size:32px}
+.pt div{font-weight:800;font-size:36px;line-height:1.15}.pt div span{display:block;font-weight:600;font-size:30px;opacity:.85}
+/* post 4 */
+.p4 .pic{display:flex;align-items:center;justify-content:center;gap:10px}
+.p4 .pic figure{display:grid;justify-items:center;gap:12px}
+.p4 .pic img{height:560px}
+.p4 figcaption{font-weight:800;font-size:30px;background:rgba(255,255,255,.14);padding:6px 22px;border-radius:999px}
+.arrow{flex:none;margin:0 4px 60px}
+/* post 5 */
+.sizes{display:flex;align-items:flex-end;gap:8px;height:100%;padding:20px 0 0}
+.sizes figure{display:grid;justify-items:center;gap:6px}
+.sizes figure{flex:1}.sizes img{width:100%}
+.sizes figcaption{font-weight:800;font-size:30px;color:#2335B5;white-space:nowrap}
+.uses{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 34px}
+.uses span{background:#fff;border:3px solid #2335B5;color:#2335B5;border-radius:999px;padding:6px 22px;font-weight:800;font-size:30px}
+.inch{font-weight:600;font-size:26px;color:#5b6070;margin-top:8px}
+</style></head><body>
+
+<section class="post blue p1" id="p1">
+  <div class="mark"><i>S</i>SHIVAM BAGS</div>
+  <h1>आपके ब्रांड के लिए<br>कस्टम बैग</h1>
+  <h2>તમારી બ્રાન્ડ માટે<br>કસ્ટમ બેગ</h2>
+  <div class="pic">
+    <div class="tags"><span class="tag">Non-woven · 100 GSM</span><span class="tag">मनचाहा साइज़ · रंग · प्रिंट</span><span class="tag">મનગમતી સાઇઝ · રંગ · પ્રિન્ટ</span></div>
+    <img src="crop/logo_after.png" alt="">
+  </div>
+  <div class="foot"><div class="ph"><small>CALL / WHATSAPP</small>97141 41358</div><div class="city">Rajkot, Gujarat<span>રાજકોટ, ગુજરાત</span></div></div>
+</section>
+
+<section class="post white p2" id="p2">
+  <div class="mark"><i>S</i>SHIVAM BAGS</div>
+  <h1>हर रंग में बैग</h1>
+  <h2>દરેક રંગમાં બેગ</h2>
+  <p class="sub">हैंडल और साइड पट्टी का रंग भी आपकी पसंद का<br>હેન્ડલ અને સાઇડ પટ્ટીનો રંગ પણ તમારી પસંદનો</p>
+  <div class="pic"><div class="grid">
+    <img src="crop/c_red.png" alt=""><img src="crop/c_yellow.png" alt=""><img src="crop/c_green.png" alt=""><img src="crop/c_blue.png" alt="">
+    <img src="crop/c_black.png" alt=""><img src="crop/c_white.png" alt=""><img src="crop/c_pink.png" alt=""><img src="crop/combo_black_red.png" alt="">
+  </div></div>
+  <div class="foot"><div class="ph"><small>CALL / WHATSAPP</small>97141 41358</div><div class="city">Rajkot, Gujarat<span>રાજકોટ, ગુજરાત</span></div></div>
+</section>
+
+<section class="post yellow p3" id="p3">
+  <div class="mark"><i>S</i>SHIVAM BAGS</div>
+  <h1>100 GSM मज़बूत कपड़ा</h1>
+  <h2>100 GSM મજબૂત કાપડ</h2>
+  <div class="pic">
+    <img src="crop/combo_black_red.png" alt="">
+    <div class="pts">
+      <div class="pt"><b>✓</b><div>मज़बूत सिलाई<span>મજબૂત સિલાઈ</span></div></div>
+      <div class="pt"><b>✓</b><div>टिकाऊ लूप हैंडल<span>ટકાઉ લૂપ હેન્ડલ</span></div></div>
+      <div class="pt"><b>✓</b><div>भारी सामान भी आराम से<span>ભારે સામાન પણ આરામથી</span></div></div>
+      <div class="pt"><b>✓</b><div>बार-बार इस्तेमाल करें<span>વારંવાર વાપરી શકાય</span></div></div>
+    </div>
+  </div>
+  <div class="foot"><div class="ph"><small>CALL / WHATSAPP</small>97141 41358</div><div class="city">Rajkot, Gujarat<span>રાજકોટ, ગુજરાત</span></div></div>
+</section>
+
+<section class="post blue p4" id="p4">
+  <div class="mark"><i>S</i>SHIVAM BAGS</div>
+  <h1>आपका लोगो,<br>आपकी पहचान</h1>
+  <h2>તમારો લોગો, તમારી ઓળખ</h2>
+  <p class="sub">एक तरफ़ या दोनों तरफ़ प्रिंटिंग · એક બાજુ કે બંને બાજુ પ્રિન્ટિંગ</p>
+  <div class="pic">
+    <figure><img src="crop/logo_before.png" alt=""><figcaption>Plain</figcaption></figure>
+    <svg class="arrow" width="90" height="70" viewBox="0 0 90 70"><path d="M4 35h66M48 10l28 25-28 25" fill="none" stroke="#F5C800" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <figure><img src="crop/logo_after.png" alt=""><figcaption>With your logo</figcaption></figure>
+  </div>
+  <div class="foot"><div class="ph"><small>CALL / WHATSAPP</small>97141 41358</div><div class="city">Rajkot, Gujarat<span>રાજકોટ, ગુજરાત</span></div></div>
+</section>
+
+<section class="post white p5" id="p5">
+  <div class="mark"><i>S</i>SHIVAM BAGS</div>
+  <h1>हर ज़रूरत के लिए साइज़</h1>
+  <h2>દરેક જરૂરિયાત માટે સાઇઝ</h2>
+  <div class="uses"><span>दुकान · દુકાન</span><span>शोरूम · શોરૂમ</span><span>शादी · લગ્ન</span><span>इवेंट · ઇવેન્ટ</span><span>गिफ़्ट · ગિફ્ટ</span></div>
+  <div class="pic"><div class="sizes">
+    <figure><img src="crop/size_9x10x4.png" alt=""><figcaption>9×10×4</figcaption></figure>
+    <figure><img src="crop/size_10x12x4.png" alt=""><figcaption>10×12×4</figcaption></figure>
+    <figure><img src="crop/size_12x14x4.png" alt=""><figcaption>12×14×4</figcaption></figure>
+    <figure><img src="crop/size_16x18x5.png" alt=""><figcaption>16×18×5</figcaption></figure>
+    <figure><img src="crop/size_17x14x5.png" alt=""><figcaption>17×14×5</figcaption></figure>
+  </div></div>
+  <p class="inch">Size in inches: width × height × side patti<br>अपनी पसंद का साइज़ भी बनवाएँ · તમારી પસંદની સાઇઝ પણ બનાવો</p>
+  <div class="foot" style="margin-top:22px"><div class="ph"><small>CALL / WHATSAPP</small>97141 41358</div><div class="city">Rajkot, Gujarat<span>રાજકોટ, ગુજરાત</span></div></div>
+</section>
+</body></html>

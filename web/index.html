@@ -75,6 +75,19 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
 .bar b{font-size:24px;font-weight:800;white-space:nowrap}
 .bar span{font-size:15px;opacity:.85}
 .renders{padding-block:8px 130px}
+.admin{margin-top:28px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.admin summary{font-weight:800;font-size:17px;cursor:pointer;min-height:32px}
+.admin[open] summary{margin-bottom:10px}
+.scroll{overflow-x:auto}
+.rt{border-collapse:collapse;font-size:14px;min-width:640px;width:100%}
+.rt th{text-align:left;font-weight:600;color:var(--mute);padding:6px 4px;white-space:nowrap}
+.rt td{padding:4px}
+.rt input{width:100%;min-width:56px;font:15px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 6px;text-align:right}
+.rt .g{white-space:nowrap;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:12px 0}
+.btn2{border:1px solid var(--blue);color:var(--blue);background:var(--bg);border-radius:8px;padding:9px 14px;font:600 15px Figtree,sans-serif;cursor:pointer;min-height:44px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+#ratesOut{width:100%;font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink)}
 .renders h2{font-size:24px;font-weight:800;letter-spacing:-.01em;margin:24px 0 4px}
 .renders p{margin:0 0 14px;color:var(--mute)}
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
@@ -111,6 +124,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
           <select id="mat"><option value="nw">Non-woven (PP)</option><option value="lam">Laminated non-woven</option></select></label>
         <div class="field"><span>GSM grade</span><div class="seg" id="gsm"></div></div>
         <div class="field"><span>Bag colour</span><div class="sw" id="colors"></div></div>
+        <div class="field"><span>Side patti colour</span><div class="seg" id="sideMode"></div><div class="sw" id="sideColors" hidden></div></div>
       </fieldset>
 
       <fieldset>
@@ -138,6 +152,20 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
     </form>
   </div>
 
+  <details class="admin" id="admin">
+    <summary>Rate settings (Shivam Bags staff only)</summary>
+    <p class="note">Changes save in this browser and update the prices above at once. Use "Copy rates" and send the text to put them on the website for everyone.</p>
+    <div class="scroll"><table class="rt"><thead><tr><th>Width</th><th>Height</th><th>Patti</th><th>GSM</th><th>₹ 1,000</th><th>₹ 2,000</th><th>₹ 5,000+</th><th>g/bag</th><th></th></tr></thead><tbody id="rtBody"></tbody></table></div>
+    <div class="acts"><button type="button" class="btn2" id="addRef">Add size</button></div>
+    <div class="agrid">
+      <label class="field"><span>Price per gram of extra fabric <small class="opt" id="kAuto"></small></span><div class="num"><span>₹</span><input id="perGram" type="number" step="0.005" min="0" placeholder="auto"><span>/g</span></div></label>
+      <label class="field"><span>Laminated extra</span><div class="num"><input id="lamPct" type="number" step="1" min="0"><span>%</span></div></label>
+      <label class="field"><span>Printing, per side per bag</span><div class="num"><span>₹</span><input id="printSide" type="number" step="0.25" min="0"></div></label>
+    </div>
+    <div class="acts"><button type="button" class="btn2" id="copyRates">Copy rates</button><button type="button" class="link" id="resetRates">Reset to list prices</button><span class="note" id="copyMsg"></span></div>
+    <textarea id="ratesOut" readonly hidden rows="6"></textarea>
+  </details>
+
   <section class="renders">
     <h2>Blender renders</h2>
     <p>Made with the same size rules in Blender. These are the first test renders.</p>
@@ -157,19 +185,30 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
 <script>
 {
 const $ = id => document.getElementById(id);
-const PRESETS = [
-  {n:'10×12×4',w:10,h:12,d:4},{n:'13×15×5',w:13,h:15,d:5},{n:'16×18×5',w:16,h:18,d:5},{n:'Cube 12',w:12,h:12,d:12},{n:'Flat 12×14',w:12,h:14,d:0}];
-// sample rates: ₹ per kg of fabric, by GSM grade
 const GSM = [60,70,80,90,100,120];
 const COLORS = ['#1E3FC4','#2335B5','#1C8FE0','#D81E1E','#F5C800','#F07D1A','#8BC63E','#E3196B','#5B2C9E','#1A1A1A','#FFFFFF'];
 const INKS = ['#1A1A1A','#FFFFFF','#F5C800','#D81E1E','#1E3FC4'];
-// ---- PRICING (edit here) ----
-// Confirmed by Shivam Bags: 16 x 18 x 5 in, 100 GSM, non-woven, without print, per bag.
-const REF = {w:16,h:18,d:5,gsm:100};
-const TIERS = [{q:1000,l:'1,000',r:17},{q:2000,l:'2,000',r:16.5},{q:5000,l:'5,000',r:15.5},{q:10000,l:'5,000+',min:5001,r:15.5}];
-// Not confirmed yet (sample values):
-const ADD = {laminatedPct:15, printPerSide:1.5};
-const S = {w:16,h:18,d:5,gsm:100,mat:'nw',color:'#FFFFFF',printed:false,sides:'single',txt:'SHIVAM BAGS',ink:'#1A1A1A',qty:1000,logo:null,logoSize:70};
+// ---- PRICING (defaults; staff can change them in Rate settings) ----
+// Shivam Bags reference prices per bag, non-woven, without print: [1,000 | 2,000 | 5,000+]
+const DEFAULT_RATES = {
+  refs: [
+    {w:9, h:10,d:4,gsm:100,p:[12,11.5,11]},
+    {w:10,h:12,d:4,gsm:100,p:[14,13.5,13]},
+    {w:12,h:14,d:4,gsm:100,p:[16.5,16,15.5]},
+    {w:15,h:17,d:5,gsm:100,p:[18.5,18,17.5]},
+    {w:16,h:18,d:5,gsm:100,p:[17,16.5,16]},
+    {w:17,h:14,d:5,gsm:100,p:[23.25,22.75,22.25]}
+  ],
+  perGram: null,        // null = worked out from the references; a number = set by hand (₹ per gram of fabric)
+  laminatedPct: 15,     // sample
+  printPerSide: 1.5     // sample, ₹ per bag per side
+};
+const TIERS = [{q:1000,l:'1,000'},{q:2000,l:'2,000'},{q:5000,l:'5,000+'}];
+let R = JSON.parse(JSON.stringify(DEFAULT_RATES));
+try { const saved = JSON.parse(localStorage.getItem('sb-rates')||'null'); if(saved && Array.isArray(saved.refs)) R = saved; } catch(e){}
+const saveRates = () => { try { localStorage.setItem('sb-rates', JSON.stringify(R)); } catch(e){} };
+const PRESETS = R.refs.map(r=>({n:`${r.w}×${r.h}×${r.d}`,w:r.w,h:r.h,d:r.d}));
+const S = {w:16,h:18,d:5,gsm:100,mat:'nw',color:'#FFFFFF',printed:false,sides:'single',txt:'SHIVAM BAGS',ink:'#1A1A1A',qty:1000,logo:null,logoSize:70,sideColor:null};
 
 const seg = (el,name,items,val,on) => {
   el.innerHTML = items.map((it,i)=>`<input type="radio" name="${name}" id="${name}${i}" value="${it.v}" ${String(it.v)===String(val)?'checked':''}><label for="${name}${i}">${it.l}</label>`).join('');
@@ -180,11 +219,16 @@ const swatches = (el,list,val,on) => {
   el.addEventListener('click', e => { const c=e.target.dataset.c; if(!c) return; el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.c===c)); on(c); });
 };
 
-seg($('presets'),'pre',PRESETS.map((p,i)=>({v:i,l:p.n})),2,v=>{const p=PRESETS[v];S.w=p.w;S.h=p.h;S.d=p.d;syncSize();update(true)});
+seg($('presets'),'pre',PRESETS.map((p,i)=>({v:i,l:p.n})),Math.max(0,PRESETS.findIndex(p=>p.w===16&&p.h===18&&p.d===5)),v=>{const p=PRESETS[v];S.w=p.w;S.h=p.h;S.d=p.d;syncSize();update(true)});
 seg($('gsm'),'gsm',GSM.map(g=>({v:g,l:`${g}`})),S.gsm,v=>{S.gsm=+v;update(true)});
 seg($('printed'),'pr',[{v:1,l:'Printed'},{v:0,l:'Without print'}],0,v=>{S.printed=v==='1';update(true)});
 seg($('sides'),'sd',[{v:'single',l:'Single side'},{v:'double',l:'Double side'}],'single',v=>{S.sides=v;update(true)});
 swatches($('colors'),COLORS,S.color,c=>{S.color=c;update(true)});
+seg($('sideMode'),'sm',[{v:'same',l:'Same as bag'},{v:'diff',l:'Different colour'}],'same',v=>{
+  $('sideColors').hidden = v!=='diff';
+  S.sideColor = v==='diff' ? ($('sideColors').querySelector('[aria-pressed=true]')||{}).dataset?.c || '#1A1A1A' : null; update(true);
+});
+swatches($('sideColors'),COLORS,'#1A1A1A',c=>{S.sideColor=c;update(true)});
 swatches($('inks'),INKS,S.ink,c=>{S.ink=c;update(true)});
 $('mat').addEventListener('change',e=>{S.mat=e.target.value;update(true)});
 $('txt').addEventListener('input',e=>{S.txt=e.target.value;update(true)});
@@ -218,35 +262,48 @@ function grams(o){ // fabric used by one bag, in grams
              + 2*handleLen*1.25*2;                             // 2 handles, folded double
   return area*0.00064516*o.gsm;
 }
-const tierFor = q => q>5000 ? TIERS[3] : q>=5000 ? TIERS[2] : q>=2000 ? TIERS[1] : TIERS[0];
-function price(qty){
-  const t = tierFor(qty), g = grams(S), ratio = g/grams(REF);
-  const base = t.r*ratio;                                    // confirmed rate, scaled by fabric weight
-  const lam = S.mat==='lam' ? base*ADD.laminatedPct/100 : 0;
-  const sides = S.printed ? (S.sides==='double'?2:1) : 0;
-  const print = sides*ADD.printPerSide;
-  const each = base + lam + print;
-  return {t,grams:g,ratio,base,lam,print,sides,each,total:each*qty};
+const tierIdx = q => q>=5000 ? 2 : q>=2000 ? 1 : 0;
+function slope(refs, t){ // least-squares ₹ per gram across the reference sizes
+  if(refs.length<2) return refs[0] ? refs[0].p[t]/refs[0].g : 0;
+  const mx=refs.reduce((a,r)=>a+r.g,0)/refs.length, my=refs.reduce((a,r)=>a+r.p[t],0)/refs.length;
+  let num=0, den=0; refs.forEach(r=>{ num+=(r.g-mx)*(r.p[t]-my); den+=(r.g-mx)**2; });
+  const k = den ? num/den : 0; return k>0 ? k : my/mx;
 }
-
+function price(qty){
+  const t = tierIdx(qty), g = grams(S);
+  const refs = R.refs.filter(r=>r.w>0&&r.h>0&&r.p&&r.p[t]>0).map(r=>({...r,g:grams(r)}));
+  if(!refs.length) return {t,grams:g,each:0,total:0,base:0,lam:0,print:0,sides:0,ref:null};
+  const exact = refs.find(r=>r.w===S.w&&r.h===S.h&&r.d===S.d&&r.gsm===S.gsm);
+  const ref = exact || refs.reduce((a,r)=>Math.abs(r.g-g)<Math.abs(a.g-g)?r:a);
+  const autoK = slope(refs,t), k = (typeof R.perGram==='number' && R.perGram>0) ? R.perGram : autoK;
+  const adj = exact ? 0 : (g-ref.g)*k;
+  const base = Math.max(1, ref.p[t] + adj);
+  const lam = S.mat==='lam' ? base*R.laminatedPct/100 : 0;
+  const sides = S.printed ? (S.sides==='double'?2:1) : 0;
+  const print = sides*R.printPerSide;
+  const each = base + lam + print;
+  return {t,grams:g,ref,exact:!!exact,k,autoK,adj,base,lam,print,sides,each,total:each*qty};
+}
+const dimL = r => `${r.w}×${r.h}×${r.d}`;
 function renderPrice(){
-  const cur = tierFor(S.qty);
-  $('tiers').innerHTML = TIERS.map(t=>{const p=price(t.min||t.q);return `<button type="button" class="tier" data-q="${t.q}" aria-pressed="${t===cur}"><div class="q">${t.l} bags</div><div class="p">${inr(p.each)}</div><div class="t">per bag</div></button>`}).join('');
+  const ct = tierIdx(S.qty);
+  $('tiers').innerHTML = TIERS.map((t,i)=>{const p=price(t.q);return `<button type="button" class="tier" data-q="${t.q}" aria-pressed="${i===ct}"><div class="q">${t.l} bags</div><div class="p">${inr(p.each)}</div><div class="t">per bag</div></button>`}).join('');
   if(document.activeElement!==$('qty')) $('qty').value = S.qty;
-  const p = price(S.qty), isRef = p.ratio>0.999 && p.ratio<1.001;
-  $('sum').innerHTML = [
-    ['Bag weight', `${p.grams.toFixed(1)} g`],
-    [`Rate for ${p.t.l} bags (16×18×5, 100 GSM)`, inr(p.t.r)],
-    ...(isRef ? [] : [[`Your size and GSM (${p.ratio.toFixed(2)}× fabric)`, inr(p.base)]]),
-    ...(p.lam ? [['Laminated (+'+ADD.laminatedPct+'%, sample)', inr(p.lam)]] : []),
-    ...(p.sides ? [[`Printing, ${p.sides===2?'both sides':'one side'} (sample)`, inr(p.print)]] : []),
-    ['Price per bag', inr(p.each)],
-    [`Total for ${S.qty.toLocaleString('en-IN')} bags`, inr(Math.round(p.total))]
-  ].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
-  $('pnote').textContent = 'Plain bag rates for 16×18×5 in at 100 GSM are Shivam Bags rates. Other sizes and GSM scale by fabric weight. Laminated and printing charges are sample values for now.';
+  const p = price(S.qty);
+  const rows = [['Bag weight', `${p.grams.toFixed(1)} g`]];
+  if(p.ref){
+    rows.push([p.exact ? `Shivam Bags rate, ${dimL(p.ref)} at ${p.ref.gsm} GSM` : `Nearest size: ${dimL(p.ref)} at ${p.ref.gsm} GSM`, inr(p.ref.p[p.t])]);
+    if(!p.exact) rows.push([`${p.adj>=0?'+':'−'}${Math.abs(p.grams-p.ref.g).toFixed(1)} g fabric × ₹${p.k.toFixed(3)}/g`, (p.adj>=0?'+':'−')+inr(Math.abs(p.adj))]);
+  }
+  if(p.lam) rows.push([`Laminated (+${R.laminatedPct}%)`, inr(p.lam)]);
+  if(p.sides) rows.push([`Printing, ${p.sides===2?'both sides':'one side'}`, inr(p.print)]);
+  rows.push(['Price per bag', inr(p.each)], [`Total for ${S.qty.toLocaleString('en-IN')} bags`, inr(Math.round(p.total))]);
+  $('sum').innerHTML = rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  $('pnote').textContent = p.exact ? 'This size is on the Shivam Bags price list.' : 'Sizes not on the price list start from the nearest listed size and add or take off the fabric difference. Printing and laminated charges are sample values for now.';
   $('barL').textContent = `${S.qty.toLocaleString('en-IN')} bags · ${S.w} × ${S.h} × ${S.d} in · ${S.gsm} GSM · ${S.printed?(S.sides==='double'?'double side print':'single side print'):'no print'} · ${inr(p.each)}/bag`;
   $('barP').textContent = inr(Math.round(p.total));
   $('dims').textContent = `${S.w} × ${S.h} × ${S.d} in`;
+  renderAdminInfo();
 }
 $('tiers').addEventListener('click',e=>{const b=e.target.closest('.tier'); if(!b) return; S.qty=+b.dataset.q; $('qtyErr').hidden=true; renderPrice();});
 
@@ -315,7 +372,7 @@ function buildBag(){
   front.position.set(0,H/2,D/2); bag.add(front);
   const back = new THREE.Mesh(panel(S.w,S.h,16,16,bulge), mat(fabricCanvas(S.w,S.h,S.color,S.sides==='double'?pr:'',S.ink,true,S.sides==='double'?lg:null)));
   back.rotation.y=Math.PI; back.position.set(0,H/2,-D/2); bag.add(back);
-  const sideTex = fabricCanvas(dIn,S.h,S.color,'',S.ink,true);
+  const sideTex = fabricCanvas(dIn,S.h,S.sideColor||S.color,'',S.ink,true);
   [1,-1].forEach(s=>{
     const m = new THREE.Mesh(panel(dIn,S.h,8,16,fold), mat(sideTex));
     m.rotation.y = s*Math.PI/2; m.position.set(s*W/2,H/2,0); bag.add(m);
@@ -383,7 +440,38 @@ function update(rebuild){
   cancelAnimationFrame(pending); pending=requestAnimationFrame(()=>{ buildBag(); frame(); });
 }
 
+function renderAdmin(){
+  $('rtBody').innerHTML = R.refs.map((r,i)=>`<tr data-i="${i}">${['w','h','d','gsm'].map(k=>`<td><input type="number" step="0.5" data-k="${k}" value="${r[k]}" aria-label="${k}"></td>`).join('')}${[0,1,2].map(t=>`<td><input type="number" step="0.25" data-t="${t}" value="${r.p[t]}" aria-label="price ${TIERS[t].l}"></td>`).join('')}<td class="g">${grams(r).toFixed(1)}</td><td><button type="button" class="link" data-del="${i}">Remove</button></td></tr>`).join('');
+  $('perGram').value = typeof R.perGram==='number' ? R.perGram : '';
+  $('lamPct').value = R.laminatedPct; $('printSide').value = R.printPerSide;
+  renderAdminInfo();
+}
+function renderAdminInfo(){
+  const refs = R.refs.filter(r=>r.w>0&&r.p).map(r=>({...r,g:grams(r)}));
+  const t = tierIdx(S.qty);
+  if($('kAuto')) $('kAuto').textContent = refs.length ? `auto from the list: ₹${slope(refs,t).toFixed(3)}/g at ${TIERS[t].l}` : '';
+  document.querySelectorAll('#rtBody tr').forEach(tr=>{ const r=R.refs[+tr.dataset.i]; if(r) tr.querySelector('.g').textContent=grams(r).toFixed(1); });
+}
+$('rtBody').addEventListener('input',e=>{
+  const tr=e.target.closest('tr'); if(!tr) return; const r=R.refs[+tr.dataset.i]; const v=parseFloat(e.target.value);
+  if(isNaN(v)) return;
+  if(e.target.dataset.k) r[e.target.dataset.k]=v; else r.p[+e.target.dataset.t]=v;
+  saveRates(); renderPrice();
+});
+$('rtBody').addEventListener('click',e=>{ const i=e.target.dataset.del; if(i===undefined) return; R.refs.splice(+i,1); saveRates(); renderAdmin(); renderPrice(); });
+$('addRef').addEventListener('click',()=>{ R.refs.push({w:S.w,h:S.h,d:S.d,gsm:S.gsm,p:[0,0,0]}); saveRates(); renderAdmin(); });
+$('perGram').addEventListener('input',e=>{ const v=parseFloat(e.target.value); R.perGram = v>0 ? v : null; saveRates(); renderPrice(); });
+$('lamPct').addEventListener('input',e=>{ const v=parseFloat(e.target.value); if(v>=0){ R.laminatedPct=v; saveRates(); renderPrice(); } });
+$('printSide').addEventListener('input',e=>{ const v=parseFloat(e.target.value); if(v>=0){ R.printPerSide=v; saveRates(); renderPrice(); } });
+$('resetRates').addEventListener('click',()=>{ R=JSON.parse(JSON.stringify(DEFAULT_RATES)); saveRates(); renderAdmin(); renderPrice(); $('copyMsg').textContent='Back to the list prices.'; });
+$('copyRates').addEventListener('click',async()=>{
+  const txt = JSON.stringify(R,null,1); const out=$('ratesOut'); out.value=txt; out.hidden=false;
+  try { await navigator.clipboard.writeText(txt); $('copyMsg').textContent='Copied. Paste it in the chat to put these rates on the site.'; }
+  catch(e){ out.select(); $('copyMsg').textContent='Select the text below and copy it.'; }
+});
+
 syncSize();
+renderAdmin();
 update(false);
 try {
   if(!window.THREE || !THREE.OrbitControls) throw new Error('3D library did not load');

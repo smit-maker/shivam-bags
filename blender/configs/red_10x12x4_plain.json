@@ -1,0 +1,11 @@
+{
+  "name": "red_10x12x4_plain",
+  "width_in": 10,
+  "height_in": 12,
+  "gusset_in": 4,
+  "bag_color": "#D81E1E",
+  "gsm": 60,
+  "printed": false,
+  "out_png": "renders/red_10x12x4_plain.png",
+  "out_glb": "models/red_10x12x4_plain.glb"
+}

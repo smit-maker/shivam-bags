@@ -1,0 +1,347 @@
+<meta charset="utf-8">
+<title>Shivam Bags Configurator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a bag maker and its customers, everyday
+   IDEA the order sheet a bag shop fills in, next to the bag itself
+   PICTURE the live 3D bag, rotatable, rebuilt as every option changes
+   COLOUR pure white ground, near-black ink, royal blue #2335B5 lead, bag colours as swatches
+   TYPE Figtree 800 + Figtree
+   LAYOUT laptop: bag left 58% sticky, order sheet right; phone: bag, then sheet, price bar sticky */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#16181d,#eef0f4);--mute:light-dark(#5b6070,#a3a9b8);--line:light-dark(#e3e5ea,#2a2e37);--panel:light-dark(#f6f7f9,#171a20);--blue:light-dark(#2335B5,#7d8cff);--blueInk:#fff;--stage:light-dark(#eef0f4,#1b1f27)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:20px 14px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+h1{font-weight:800;font-size:clamp(28px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0}
+header p{margin:0;color:var(--mute);font-size:15px}
+.main{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}.stage{position:sticky;top:12px}}
+.stage{background:var(--stage);border-radius:14px;overflow:hidden;position:relative;height:min(70vh,640px);min-height:360px}
+@media(max-width:899px){.stage{height:56vh;min-height:320px}}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:14px;top:12px;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--bg) 85%,transparent);padding:6px 10px;border-radius:8px}
+.hint{position:absolute;right:14px;bottom:12px;font-size:13px;color:var(--mute)}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+form{display:grid;gap:18px;padding-bottom:110px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin:0;background:var(--panel);display:grid;gap:12px}
+legend{font-weight:800;font-size:17px;padding:0 6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:center}
+.row label{font-size:15px}
+.row label small{color:var(--mute);display:block;font-size:13px}
+input[type=range]{width:100%;accent-color:var(--blue);height:28px}
+.num{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
+.num input{width:100%;border:0;background:transparent;color:var(--ink);font:16px Figtree,sans-serif;padding:8px 2px;text-align:right}
+.num span{color:var(--mute);font-size:14px}
+.sl{grid-column:1/-1;margin-top:-8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 14px;font-size:15px;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}
+.seg input:checked+label{background:var(--blue);border-color:var(--blue);color:var(--blueInk);font-weight:600}
+.seg input:focus-visible+label{outline:2px solid var(--blue);outline-offset:2px}
+.seg label b{font-weight:500;opacity:.8;font-size:13px}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:2px}
+.field{display:grid;gap:6px}
+.field>span{font-size:15px}
+.field input[type=text],select{font:16px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+.dis{opacity:.45;pointer-events:none}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tier{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.tier[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.tier .q{font-size:14px;color:var(--mute)}
+.tier .p{font-weight:800;font-size:22px;white-space:nowrap}
+.tier .t{font-size:13px;color:var(--mute);white-space:nowrap}
+.sum{width:100%;border-collapse:collapse;font-size:15px}
+.sum td{padding:6px 0;border-bottom:1px solid var(--line)}
+.sum td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum tr:last-child td{border:0;font-weight:800}
+.note{font-size:13px;color:var(--mute);margin:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:12px max(4vw,16px);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between;z-index:5}
+.bar b{font-size:24px;font-weight:800;white-space:nowrap}
+.bar span{font-size:15px;opacity:.85}
+.renders{padding-block:8px 130px}
+.renders h2{font-size:24px;font-weight:800;letter-spacing:-.01em;margin:24px 0 4px}
+.renders p{margin:0 0 14px;color:var(--mute)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.grid4 figure{margin:0;background:var(--stage);border-radius:12px;overflow:hidden}
+.grid4 img{display:block;width:100%;aspect-ratio:1}
+.grid4 figcaption{padding:8px 12px;font-size:14px}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Build your Shivam bag</h1>
+    <p>Pick size, fabric and print. The bag and price update live.</p>
+  </header>
+  <div class="main">
+    <div class="stage" id="stage">
+      <div class="loading" id="loading">Loading 3D bag…</div>
+      <canvas id="view" aria-label="3D preview of the bag"></canvas>
+      <div class="tag" id="dims">13 × 15 × 5 in</div>
+      <div class="hint">Drag to turn · scroll to zoom</div>
+    </div>
+
+    <form id="f" autocomplete="off">
+      <fieldset>
+        <legend>1. Size</legend>
+        <div class="seg" id="presets"></div>
+        <div class="row"><label for="w">Width<small>front of the bag</small></label><div class="num"><input id="w" type="number" step="0.5" min="6" max="24" value="13"><span>in</span></div><input class="sl" type="range" id="wr" min="6" max="24" step="0.5" value="13" aria-label="Width slider"></div>
+        <div class="row"><label for="h">Height</label><div class="num"><input id="h" type="number" step="0.5" min="6" max="24" value="15"><span>in</span></div><input class="sl" type="range" id="hr" min="6" max="24" step="0.5" value="15" aria-label="Height slider"></div>
+        <div class="row"><label for="d">Side patti<small>gusset / bag depth</small></label><div class="num"><input id="d" type="number" step="0.5" min="0" max="14" value="5"><span>in</span></div><input class="sl" type="range" id="dr" min="0" max="14" step="0.5" value="5" aria-label="Side patti slider"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>2. Fabric quality</legend>
+        <label class="field"><span>Material</span>
+          <select id="mat"><option value="nw">Non-woven (PP)</option><option value="lam">Laminated non-woven</option></select></label>
+        <div class="field"><span>GSM grade</span><div class="seg" id="gsm"></div></div>
+        <div class="field"><span>Bag colour</span><div class="sw" id="colors"></div></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>3. Printing</legend>
+        <div class="seg" id="printed"></div>
+        <div id="printOpts" style="display:grid;gap:12px">
+          <div class="field"><span>Print sides</span><div class="seg" id="sides"></div></div>
+          <label class="field"><span>Print text</span><input type="text" id="txt" value="SHIVAM BAGS" maxlength="28"></label>
+          <div class="field"><span>Ink colour</span><div class="sw" id="inks"></div></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>4. Quantity and price</legend>
+        <div class="tiers" id="tiers"></div>
+        <table class="sum" id="sum"></table>
+        <p class="note">Sample rates for the preview. Real GSM rates and margins will replace them.</p>
+      </fieldset>
+    </form>
+  </div>
+
+  <section class="renders">
+    <h2>Blender renders</h2>
+    <p>Made with the same size rules in Blender. These are the first test renders.</p>
+    <div class="grid4">
+      <figure><img src="renders/blue_13x15x5_print_single.jpg" alt="Blue bag render"><figcaption>13 × 15 × 5 in · 80 GSM · single side print</figcaption></figure>
+      <figure><img src="renders/red_10x12x4_plain.jpg" alt="Red bag render"><figcaption>10 × 12 × 4 in · 60 GSM · plain</figcaption></figure>
+      <figure><img src="renders/yellow_12x14x4_print_double.jpg" alt="Yellow bag render"><figcaption>12 × 14 × 4 in · 70 GSM · double side print</figcaption></figure>
+      <figure><img src="renders/cube_12x12x12_print_single.jpg" alt="Cube bag render"><figcaption>12 × 12 × 12 in cube bag · 100 GSM</figcaption></figure>
+    </div>
+  </section>
+</div>
+
+<div class="bar" aria-live="polite"><span id="barL">500 bags · 13 × 15 × 5 in · 80 GSM</span><b id="barP">₹0</b></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const PRESETS = [
+  {n:'10×12×4',w:10,h:12,d:4},{n:'13×15×5',w:13,h:15,d:5},{n:'16×18×5',w:16,h:18,d:5},{n:'Cube 12',w:12,h:12,d:12},{n:'Flat 12×14',w:12,h:14,d:0}];
+// sample rates: ₹ per kg of fabric, by GSM grade
+const GSM = [{g:60,r:215},{g:70,r:210},{g:80,r:205},{g:90,r:200},{g:100,r:198},{g:120,r:195}];
+const COLORS = ['#1E3FC4','#2335B5','#1C8FE0','#D81E1E','#F5C800','#F07D1A','#8BC63E','#E3196B','#5B2C9E','#1A1A1A','#F2F2F2'];
+const INKS = ['#FFFFFF','#1A1A1A','#F5C800','#D81E1E','#1E3FC4'];
+const TIERS = [{q:100,m:.40},{q:500,m:.28},{q:1000,m:.20}];
+const S = {w:13,h:15,d:5,gsm:80,mat:'nw',color:'#1E3FC4',printed:true,sides:'single',txt:'SHIVAM BAGS',ink:'#FFFFFF',qty:500};
+
+const seg = (el,name,items,val,on) => {
+  el.innerHTML = items.map((it,i)=>`<input type="radio" name="${name}" id="${name}${i}" value="${it.v}" ${String(it.v)===String(val)?'checked':''}><label for="${name}${i}">${it.l}</label>`).join('');
+  el.addEventListener('change', e => on(e.target.value));
+};
+const swatches = (el,list,val,on) => {
+  el.innerHTML = list.map(c=>`<button type="button" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${c===val}" data-c="${c}"></button>`).join('');
+  el.addEventListener('click', e => { const c=e.target.dataset.c; if(!c) return; el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.c===c)); on(c); });
+};
+
+seg($('presets'),'pre',PRESETS.map((p,i)=>({v:i,l:p.n})),1,v=>{const p=PRESETS[v];S.w=p.w;S.h=p.h;S.d=p.d;syncSize();update(true)});
+seg($('gsm'),'gsm',GSM.map(x=>({v:x.g,l:`${x.g}`})),S.gsm,v=>{S.gsm=+v;update(true)});
+seg($('printed'),'pr',[{v:1,l:'Printed'},{v:0,l:'Without print'}],1,v=>{S.printed=v==='1';update(true)});
+seg($('sides'),'sd',[{v:'single',l:'Single side'},{v:'double',l:'Double side'}],'single',v=>{S.sides=v;update(true)});
+swatches($('colors'),COLORS,S.color,c=>{S.color=c;update(true)});
+swatches($('inks'),INKS,S.ink,c=>{S.ink=c;update(true)});
+$('mat').addEventListener('change',e=>{S.mat=e.target.value;update(true)});
+$('txt').addEventListener('input',e=>{S.txt=e.target.value;update(true)});
+
+const lim = {w:[6,24],h:[6,24],d:[0,14]};
+['w','h','d'].forEach(k=>{
+  const set = v => { v=parseFloat(v); if(isNaN(v)) return; S[k]=Math.min(lim[k][1],Math.max(lim[k][0],v)); syncSize(k); update(true); };
+  $(k).addEventListener('change',e=>set(e.target.value));
+  $(k+'r').addEventListener('input',e=>set(e.target.value));
+});
+function syncSize(skip){ ['w','h','d'].forEach(k=>{ if(k!==skip) $(k).value=S[k]; $(k+'r').value=S[k]; }); }
+
+// ---------- price (sample formula) ----------
+const inr = n => '₹' + n.toLocaleString('en-IN',{maximumFractionDigits: n<100?2:0, minimumFractionDigits: n<100?2:0});
+function price(qty){
+  const {w,h,d,gsm} = S;
+  const handleLen = 2*2 + Math.PI*Math.sqrt(((S.w*0.21)**2 + 6.5**2)/2); // in, one strap
+  const area = 2*w*h + 2*d*h + w*d + 2*w + 2*d   // body + 1" hem allowance
+             + 2*handleLen*1.25*2;               // 2 handles, folded double
+  const grams = area*0.00064516*gsm;
+  const rate = GSM.find(x=>x.g===gsm).r + (S.mat==='lam'?35:0);
+  const fabric = grams/1000*rate*1.08;           // 8% cutting waste
+  const stitch = 1.20 + 0.60;                    // body + handle stitching
+  const sides = S.printed ? (S.sides==='double'?2:1) : 0;
+  const printPer = sides*1.00, setup = sides*600; // per bag ink + one-time screen per side
+  const cost = fabric + stitch + printPer + setup/qty;
+  const m = TIERS.find(t=>t.q===qty).m;
+  const each = cost*(1+m);
+  return {grams,fabric,stitch,printPer,setup,cost,each,total:each*qty,m};
+}
+
+function renderPrice(){
+  $('tiers').innerHTML = TIERS.map(t=>{const p=price(t.q);return `<button type="button" class="tier" data-q="${t.q}" aria-pressed="${t.q===S.qty}"><div class="q">${t.q} bags</div><div class="p">${inr(p.each)}</div><div class="t">per bag · ${inr(Math.round(p.total))}</div></button>`}).join('');
+  const p = price(S.qty);
+  $('sum').innerHTML = [
+    ['Bag weight', `${p.grams.toFixed(1)} g`],
+    [`Fabric (${S.gsm} GSM)`, inr(p.fabric)],
+    ['Stitching', inr(p.stitch)],
+    ['Printing', S.printed ? `${inr(p.printPer + p.setup/S.qty)}` : '—'],
+    ['Margin', `${Math.round(p.m*100)}%`],
+    [`Total for ${S.qty} bags`, inr(Math.round(p.total))]
+  ].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  $('barL').textContent = `${S.qty} bags · ${S.w} × ${S.h} × ${S.d} in · ${S.gsm} GSM · ${S.printed?(S.sides==='double'?'double side':'single side'):'no print'} · ${inr(p.each)}/bag`;
+  $('barP').textContent = inr(Math.round(p.total));
+  $('dims').textContent = `${S.w} × ${S.h} × ${S.d} in`;
+}
+$('tiers').addEventListener('click',e=>{const b=e.target.closest('.tier'); if(!b) return; S.qty=+b.dataset.q; renderPrice();});
+
+// ---------- 3D bag ----------
+let scene, camera, renderer, controls, bag;
+const U = 0.1; // scene units per inch
+function fabricCanvas(wIn,hIn,color,printText,ink,stitchTop){
+  const px = 40, cw = Math.max(64,Math.round(wIn*px)), ch = Math.max(64,Math.round(hIn*px));
+  const c = document.createElement('canvas'); c.width=cw; c.height=ch;
+  const g = c.getContext('2d');
+  g.fillStyle=color; g.fillRect(0,0,cw,ch);
+  let s=7; const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  for(let i=0;i<cw*ch/60;i++){ g.fillStyle = rnd()<.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.05)'; g.fillRect(rnd()*cw,rnd()*ch,2,2); }
+  if(stitchTop){ // hem fold + stitch line
+    g.fillStyle='rgba(0,0,0,.07)'; g.fillRect(0,0,cw,px*1.0);
+    g.strokeStyle='rgba(0,0,0,.28)'; g.setLineDash([6,5]); g.lineWidth=2;
+    g.beginPath(); g.moveTo(0,px*0.9); g.lineTo(cw,px*0.9); g.stroke();
+  }
+  if(printText){
+    g.setLineDash([]); g.fillStyle=ink; g.textAlign='center'; g.textBaseline='middle';
+    let fs = ch*0.12; g.font=`800 ${fs}px Figtree, sans-serif`;
+    const tw = g.measureText(printText).width; if(tw > cw*0.78) { fs *= cw*0.78/tw; g.font=`800 ${fs}px Figtree, sans-serif`; }
+    g.fillText(printText, cw/2, ch*0.52);
+  }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+}
+const mat = (tex,color) => new THREE.MeshStandardMaterial({map:tex||null,color:tex?0xffffff:new THREE.Color(color).convertSRGBToLinear(),roughness:.92,metalness:0,side:THREE.DoubleSide});
+
+function panel(wIn,hIn,sx,sy,shape){ // PlaneGeometry with a displacement fn in local z
+  const g = new THREE.PlaneGeometry(wIn*U,hIn*U,sx,sy); const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i); p.setZ(i, shape(x/(wIn*U)*2, (y/(hIn*U))+0.5)); }
+  g.computeVertexNormals(); return g;
+}
+function ribbon(path, width){
+  const pos=[], uv=[], idx=[];
+  path.forEach((pt,i)=>{
+    const a=path[Math.max(i-1,0)], b=path[Math.min(i+1,path.length-1)];
+    let tx=b[0]-a[0], ty=b[1]-a[1]; const l=Math.hypot(tx,ty)||1; tx/=l; ty/=l;
+    const nx=-ty, ny=tx;
+    pos.push(pt[0]+nx*width/2, pt[1]+ny*width/2, 0, pt[0]-nx*width/2, pt[1]-ny*width/2, 0);
+    uv.push(0,i/(path.length-1),1,i/(path.length-1));
+    if(i<path.length-1){const k=i*2; idx.push(k,k+1,k+2,k+1,k+3,k+2);}
+  });
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+
+function buildBag(){
+  if(bag){ scene.remove(bag); bag.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
+  bag = new THREE.Group();
+  const W=S.w*U, H=S.h*U, D=Math.max(S.d,0.15)*U, dIn=Math.max(S.d,0.15);
+  const pr = S.printed && S.txt.trim() ? S.txt.trim() : '';
+  const bulge = (u,v) => Math.sin(Math.PI*v)*(1-u*u)*D*0.06;
+  const fold  = (u,v) => -(1-u*u)*v*v*D*0.18;
+
+  const front = new THREE.Mesh(panel(S.w,S.h,16,16,bulge), mat(fabricCanvas(S.w,S.h,S.color,pr,S.ink,true)));
+  front.position.set(0,H/2,D/2); bag.add(front);
+  const back = new THREE.Mesh(panel(S.w,S.h,16,16,bulge), mat(fabricCanvas(S.w,S.h,S.color,S.sides==='double'?pr:'',S.ink,true)));
+  back.rotation.y=Math.PI; back.position.set(0,H/2,-D/2); bag.add(back);
+  const sideTex = fabricCanvas(dIn,S.h,S.color,'',S.ink,true);
+  [1,-1].forEach(s=>{
+    const m = new THREE.Mesh(panel(dIn,S.h,8,16,fold), mat(sideTex));
+    m.rotation.y = s*Math.PI/2; m.position.set(s*W/2,H/2,0); bag.add(m);
+  });
+  const bottom = new THREE.Mesh(new THREE.PlaneGeometry(W,D), mat(null,S.color));
+  bottom.rotation.x=-Math.PI/2; bottom.position.y=0.002; bag.add(bottom);
+
+  // loop handles: legs stitched 2in below the top, arch rises 6.5in
+  const gap = Math.min(S.w*0.42,6)*U, rise = Math.min(6.5, 4+S.h*0.15)*U, att = 2*U, pts=[];
+  for(let i=0;i<=5;i++) pts.push([-gap/2, -att+att*i/5]);
+  for(let i=1;i<48;i++){ const t=Math.PI*i/48; pts.push([-gap/2*Math.cos(t), rise*Math.sin(t)]); }
+  for(let i=0;i<=5;i++) pts.push([gap/2, -att*i/5]);
+  const hMat = mat(fabricCanvas(1.25,20,S.color,'',S.ink,false));
+  const patchTex = (()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.fillStyle=S.color; g.fillRect(0,0,64,64); g.strokeStyle='rgba(0,0,0,.35)'; g.lineWidth=2; g.setLineDash([4,3]); g.strokeRect(6,6,52,52); g.beginPath(); g.moveTo(6,6); g.lineTo(58,58); g.moveTo(58,6); g.lineTo(6,58); g.stroke(); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t; })();
+  [1,-1].forEach(s=>{
+    const hm = new THREE.Mesh(ribbon(pts,1.25*U), hMat);
+    const piv = new THREE.Group(); piv.position.set(0,H,s*(D/2+0.006)); piv.rotation.x = s*0.2; piv.add(hm);
+    if(s<0) hm.rotation.y=Math.PI;
+    bag.add(piv);
+    [-1,1].forEach(sx=>{
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(1.45*U,1.45*U), mat(patchTex));
+      p.position.set(sx*gap/2, H-att/2, s*(D/2+0.008+ bulge(sx*gap/W, (H-att/2)/H))); if(s<0) p.rotation.y=Math.PI; bag.add(p);
+    });
+  });
+  bag.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+  scene.add(bag);
+}
+
+let framedFor='';
+function frame(){
+  const key=[S.w,S.h,S.d].join('x'); if(key===framedFor) return; framedFor=key;
+  const top = S.h*U + 6*U, size = Math.max(S.w*U, S.d*U, top);
+  controls.target.set(0, top*0.45, 0);
+  const dir = new THREE.Vector3(-0.55,0.35,1).normalize();
+  camera.position.copy(controls.target).addScaledVector(dir, size*2.1*Math.max(1, 1/Math.pow(camera.aspect,0.85)));
+  controls.update();
+}
+
+function initThree(){
+  const cv=$('view'), st=$('stage');
+  renderer = new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(35,1,0.01,100);
+  controls = new THREE.OrbitControls(camera,cv); controls.enableDamping=true; controls.minDistance=0.6; controls.maxDistance=12; controls.maxPolarAngle=Math.PI*0.49;
+  scene.add(new THREE.HemisphereLight(0xffffff,0xc9ccd4,0.75));
+  const key = new THREE.DirectionalLight(0xffffff,0.75); key.position.set(-3,6,4); key.castShadow=true;
+  key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-3,right:3,top:3,bottom:-3}); key.shadow.radius=6; scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffffff,0.3); rim.position.set(3,4,-4); scene.add(rim);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(30,30), new THREE.ShadowMaterial({opacity:.16}));
+  ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+  const resize=()=>{ const w=st.clientWidth,h=st.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); if(bag){ framedFor=''; frame(); } };
+  const ro=new ResizeObserver(resize); ro.observe(st); resize();
+  (function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene,camera); })();
+  $('loading').hidden = true;
+}
+
+let pending=0;
+function update(rebuild){
+  $('printOpts').classList.toggle('dis', !S.printed);
+  renderPrice();
+  if(!scene || !rebuild) return;
+  cancelAnimationFrame(pending); pending=requestAnimationFrame(()=>{ buildBag(); frame(); });
+}
+
+renderPrice();
+try {
+  if(!window.THREE || !THREE.OrbitControls) throw new Error('3D library did not load');
+  initThree();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(()=>{ buildBag(); frame(); });
+} catch(e){ $('loading').textContent = '3D preview could not start: ' + e.message; }
+}
+</script>

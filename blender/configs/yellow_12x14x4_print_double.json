@@ -1,0 +1,13 @@
+{
+  "name": "yellow_12x14x4_print_double",
+  "width_in": 12,
+  "height_in": 14,
+  "gusset_in": 4,
+  "bag_color": "#F5C800",
+  "gsm": 70,
+  "printed": true,
+  "print_sides": "double",
+  "print_color": "#1A1A1A",
+  "out_png": "renders/yellow_12x14x4_print_double.png",
+  "out_glb": "models/yellow_12x14x4_print_double.glb"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "cube_12x12x12_print_single",
+  "width_in": 12,
+  "height_in": 12,
+  "gusset_in": 12,
+  "bag_color": "#2335B5",
+  "gsm": 100,
+  "printed": true,
+  "print_sides": "single",
+  "handle_height_in": 8,
+  "handle_gap_in": 6,
+  "out_png": "renders/cube_12x12x12_print_single.png",
+  "out_glb": "models/cube_12x12x12_print_single.glb"
+}

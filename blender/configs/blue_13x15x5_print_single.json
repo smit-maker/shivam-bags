@@ -1,0 +1,12 @@
+{
+  "name": "blue_13x15x5_print_single",
+  "width_in": 13,
+  "height_in": 15,
+  "gusset_in": 5,
+  "bag_color": "#1E3FC4",
+  "gsm": 80,
+  "printed": true,
+  "print_sides": "single",
+  "out_png": "renders/blue_13x15x5_print_single.png",
+  "out_glb": "models/blue_13x15x5_print_single.glb"
+}

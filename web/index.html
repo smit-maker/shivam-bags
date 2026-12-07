@@ -77,12 +77,28 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:12px max(4vw,16px);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between;z-index:5}
 .bar b{font-size:24px;font-weight:800;white-space:nowrap}
 .bar span{font-size:15px;opacity:.85}
-.renders{padding-block:8px 130px}
-.admin{margin-top:28px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel)}
-.admin summary{font-weight:800;font-size:17px;cursor:pointer;min-height:32px}
-.admin[open] summary{margin-bottom:10px}
+header .hd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.fixed{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.cpick{display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:999px;padding:0 12px 0 4px;height:40px;cursor:pointer;font-size:14px;background:var(--bg)}
+.cpick[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:2px}
+.cpick input{width:32px;height:32px;border:0;padding:0;background:none;cursor:pointer}
+dialog{border:0;border-radius:16px;padding:0;width:min(940px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25);display:none;flex-direction:column}
+dialog[open]{display:flex}
+dialog::backdrop{background:rgba(10,12,20,.45)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:22px;font-weight:800}
+.x{border:0;background:none;color:var(--ink);font-size:28px;line-height:1;width:44px;height:44px;cursor:pointer;border-radius:8px}
+.x:hover{background:var(--panel)}
+.db{padding:16px 20px;overflow:auto;display:grid;gap:14px}
+.df{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line)}
+.df .link{margin-right:auto}
+.addrow{border:1px dashed var(--blue);color:var(--blue);background:transparent;border-radius:8px;padding:10px;font:600 15px Figtree,sans-serif;cursor:pointer;min-height:44px}
+.rt tbody tr:nth-child(odd){background:var(--panel)}
+.rt .r{text-align:right}
+.rt .del{color:#c0262d}
+.rt tr.bad input{border-color:#c0262d}
 .scroll{overflow-x:auto}
-.rt{border-collapse:collapse;font-size:14px;min-width:640px;width:100%}
+.rt{border-collapse:collapse;font-size:14px;min-width:700px;width:100%}
 .rt th{text-align:left;font-weight:600;color:var(--mute);padding:6px 4px;white-space:nowrap}
 .rt td{padding:4px}
 .rt input{width:100%;min-width:56px;font:15px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 6px;text-align:right}
@@ -92,18 +108,12 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
 .btn2{border:1px solid var(--blue);color:var(--blue);background:var(--bg);border-radius:8px;padding:9px 14px;font:600 15px Figtree,sans-serif;cursor:pointer;min-height:44px}
 .agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 #ratesOut{width:100%;font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink)}
-.renders h2{font-size:24px;font-weight:800;letter-spacing:-.01em;margin:24px 0 4px}
-.renders p{margin:0 0 14px;color:var(--mute)}
-.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.grid4 figure{margin:0;background:var(--stage);border-radius:12px;overflow:hidden}
-.grid4 img{display:block;width:100%;aspect-ratio:1}
-.grid4 figcaption{padding:8px 12px;font-size:14px}
 </style>
 
 <div class="wrap">
   <header>
     <h1>Build your Shivam bag</h1>
-    <p>Pick size, fabric and print. The bag and price update live.</p>
+    <div class="hd"><p>Pick size, colour and print. The bag and price update live.</p><button type="button" class="btn2" id="openRates">Rate settings</button></div>
   </header>
   <div class="main">
     <div class="stage" id="stage">
@@ -116,17 +126,13 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
     <form id="f" autocomplete="off">
       <fieldset>
         <legend>1. Size</legend>
+        <p class="note">Width × height × side patti, in inches</p>
         <div class="seg" id="presets"></div>
-        <div class="row"><label for="w">Width<small>front of the bag</small></label><div class="num"><input id="w" type="number" step="0.5" min="6" max="24" value="13"><span>in</span></div><input class="sl" type="range" id="wr" min="6" max="24" step="0.5" value="13" aria-label="Width slider"></div>
-        <div class="row"><label for="h">Height</label><div class="num"><input id="h" type="number" step="0.5" min="6" max="24" value="15"><span>in</span></div><input class="sl" type="range" id="hr" min="6" max="24" step="0.5" value="15" aria-label="Height slider"></div>
-        <div class="row"><label for="d">Side patti<small>gusset / bag depth</small></label><div class="num"><input id="d" type="number" step="0.5" min="0" max="14" value="5"><span>in</span></div><input class="sl" type="range" id="dr" min="0" max="14" step="0.5" value="5" aria-label="Side patti slider"></div>
       </fieldset>
 
       <fieldset>
-        <legend>2. Fabric quality</legend>
-        <label class="field"><span>Material</span>
-          <select id="mat"><option value="nw">Non-woven (PP)</option><option value="lam">Laminated non-woven</option></select></label>
-        <div class="field"><span>GSM grade</span><div class="seg" id="gsm"></div></div>
+        <legend>2. Fabric and colour</legend>
+        <div class="fixed"><span>Fabric</span><b>Non-woven, 100 GSM</b></div>
         <div class="field"><span>Bag colour</span><div class="sw" id="colors"></div></div>
         <div class="field"><span>Side patti colour</span><div class="seg" id="sideMode"></div><div class="sw" id="sideColors" hidden></div></div>
       </fieldset>
@@ -173,30 +179,21 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
     </form>
   </div>
 
-  <details class="admin" id="admin">
-    <summary>Rate settings (Shivam Bags staff only)</summary>
-    <p class="note">Changes save in this browser and update the prices above at once. Use "Copy rates" and send the text to put them on the website for everyone.</p>
-    <div class="scroll"><table class="rt"><thead><tr><th>Width</th><th>Height</th><th>Patti</th><th>GSM</th><th>₹ 1,000</th><th>₹ 2,000</th><th>₹ 5,000+</th><th>g/bag</th><th></th></tr></thead><tbody id="rtBody"></tbody></table></div>
-    <div class="acts"><button type="button" class="btn2" id="addRef">Add size</button></div>
-    <div class="agrid">
-      <label class="field"><span>Price per gram of extra fabric <small class="opt" id="kAuto"></small></span><div class="num"><span>₹</span><input id="perGram" type="number" step="0.005" min="0" placeholder="auto"><span>/g</span></div></label>
-      <label class="field"><span>Laminated extra</span><div class="num"><input id="lamPct" type="number" step="1" min="0"><span>%</span></div></label>
-      <label class="field"><span>Printing, per side per bag</span><div class="num"><span>₹</span><input id="printSide" type="number" step="0.25" min="0"></div></label>
+  <dialog id="rateDlg" aria-labelledby="rdTitle">
+    <div class="dh"><h2 id="rdTitle">Rate settings</h2><button type="button" class="x" id="closeRates" aria-label="Close">×</button></div>
+    <div class="db">
+      <p class="note">Sizes here are the sizes customers can pick. Prices are per bag, non-woven 100 GSM, without print. Changes apply at once and are kept in this browser.</p>
+      <div class="scroll"><table class="rt"><thead><tr><th>Width (in)</th><th>Height (in)</th><th>Side patti (in)</th><th>₹ 1,000 bags</th><th>₹ 2,000 bags</th><th>₹ 5,000+ bags</th><th class="r">Weight</th><th></th></tr></thead><tbody id="rtBody"></tbody></table></div>
+      <button type="button" class="addrow" id="addRef">+ Add size</button>
+      <div class="agrid">
+        <label class="field"><span>Price per gram of extra fabric <small class="opt" id="kAuto"></small></span><div class="num"><span>₹</span><input id="perGram" type="number" step="0.005" min="0" placeholder="auto"><span>/g</span></div></label>
+        <label class="field"><span>Printing, per side per bag</span><div class="num"><span>₹</span><input id="printSide" type="number" step="0.25" min="0"></div></label>
+      </div>
+      <textarea id="ratesOut" readonly hidden rows="6"></textarea>
     </div>
-    <div class="acts"><button type="button" class="btn2" id="copyRates">Copy rates</button><button type="button" class="link" id="resetRates">Reset to list prices</button><span class="note" id="copyMsg"></span></div>
-    <textarea id="ratesOut" readonly hidden rows="6"></textarea>
-  </details>
+    <div class="df"><button type="button" class="link" id="resetRates">Reset to list prices</button><span class="note" id="copyMsg"></span><button type="button" class="btn2" id="copyRates">Copy rates</button><button type="button" class="upbtn" id="doneRates">Done</button></div>
+  </dialog>
 
-  <section class="renders">
-    <h2>Blender renders</h2>
-    <p>Made with the same size rules in Blender. These are the first test renders.</p>
-    <div class="grid4">
-      <figure><img src="renders/blue_13x15x5_print_single.jpg" alt="Blue bag render"><figcaption>13 × 15 × 5 in · 80 GSM · single side print</figcaption></figure>
-      <figure><img src="renders/red_10x12x4_plain.jpg" alt="Red bag render"><figcaption>10 × 12 × 4 in · 60 GSM · plain</figcaption></figure>
-      <figure><img src="renders/yellow_12x14x4_print_double.jpg" alt="Yellow bag render"><figcaption>12 × 14 × 4 in · 70 GSM · double side print</figcaption></figure>
-      <figure><img src="renders/cube_12x12x12_print_single.jpg" alt="Cube bag render"><figcaption>12 × 12 × 12 in cube bag · 100 GSM</figcaption></figure>
-    </div>
-  </section>
 </div>
 
 <div class="bar" aria-live="polite"><span id="barL">1,000 bags</span><b id="barP">₹0</b></div>
@@ -208,7 +205,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
 {
 const $ = id => document.getElementById(id);
 const GSM = [60,70,80,90,100,120];
-const COLORS = ['#1E3FC4','#2335B5','#1C8FE0','#D81E1E','#F5C800','#F07D1A','#8BC63E','#E3196B','#5B2C9E','#1A1A1A','#FFFFFF'];
+const COLORS = ['#FFFFFF','#1A1A1A','#8A8D93','#C4C7CD'];
 const INKS = ['#1A1A1A','#FFFFFF','#F5C800','#D81E1E','#1E3FC4'];
 // ---- PRICING (defaults; staff can change them in Rate settings) ----
 // Shivam Bags reference prices per bag, non-woven, without print: [1,000 | 2,000 | 5,000+]
@@ -240,18 +237,30 @@ const swatches = (el,list,val,on) => {
   el.addEventListener('click', e => { const c=e.target.dataset.c; if(!c) return; el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.c===c)); on(c); });
 };
 
-seg($('presets'),'pre',PRESETS.map((p,i)=>({v:i,l:p.n})),Math.max(0,PRESETS.findIndex(p=>p.w===16&&p.h===18&&p.d===5)),v=>{const p=PRESETS[v];S.w=p.w;S.h=p.h;S.d=p.d;syncSize();update(true)});
-seg($('gsm'),'gsm',GSM.map(g=>({v:g,l:`${g}`})),S.gsm,v=>{S.gsm=+v;update(true)});
+const sizeList = () => R.refs.map((r,i)=>({...r,i})).filter(r=>r.w>0&&r.h>0);
+function renderSizes(){
+  const list = sizeList();
+  if(!list.some(r=>r.w===S.w&&r.h===S.h&&r.d===S.d) && list.length){ const r=list.find(r=>r.w===16&&r.h===18&&r.d===5)||list[0]; S.w=r.w; S.h=r.h; S.d=r.d; }
+  $('presets').innerHTML = list.length ? list.map(r=>`<input type="radio" name="pre" id="pre${r.i}" value="${r.i}" ${r.w===S.w&&r.h===S.h&&r.d===S.d?'checked':''}><label for="pre${r.i}">${r.w}×${r.h}×${r.d}</label>`).join('') : '<p class="note">No sizes yet. Add them in Rate settings.</p>';
+}
+$('presets').addEventListener('change',e=>{ const r=R.refs[+e.target.value]; if(!r) return; S.w=r.w; S.h=r.h; S.d=r.d; update(true); });
 seg($('printed'),'pr',[{v:1,l:'Printed'},{v:0,l:'Without print'}],0,v=>{S.printed=v==='1';update(true)});
 seg($('sides'),'sd',[{v:'single',l:'Single side'},{v:'double',l:'Double side'}],'single',v=>{S.sides=v;update(true)});
+const withCustom = (el,id,on) => {
+  el.insertAdjacentHTML('beforeend',`<label class="cpick" id="${id}L" aria-pressed="false"><input type="color" id="${id}" value="#2E7D32" aria-label="Custom colour">Custom</label>`);
+  const pick = () => { el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false')); $(id+'L').setAttribute('aria-pressed','true'); on($(id).value.toUpperCase()); };
+  $(id).addEventListener('input',pick); $(id).addEventListener('click',()=>setTimeout(pick,0));
+  el.addEventListener('click',e=>{ if(e.target.dataset.c) $(id+'L').setAttribute('aria-pressed','false'); });
+};
 swatches($('colors'),COLORS,S.color,c=>{S.color=c;update(true)});
+withCustom($('colors'),'colorCustom',c=>{S.color=c;update(true)});
 seg($('sideMode'),'sm',[{v:'same',l:'Same as bag'},{v:'diff',l:'Different colour'}],'same',v=>{
   $('sideColors').hidden = v!=='diff';
   S.sideColor = v==='diff' ? ($('sideColors').querySelector('[aria-pressed=true]')||{}).dataset?.c || '#1A1A1A' : null; update(true);
 });
 swatches($('sideColors'),COLORS,'#1A1A1A',c=>{S.sideColor=c;update(true)});
+withCustom($('sideColors'),'sideCustom',c=>{S.sideColor=c;update(true)});
 swatches($('inks'),INKS,S.ink,c=>{S.ink=c;update(true)});
-$('mat').addEventListener('change',e=>{S.mat=e.target.value;update(true)});
 $('txt').addEventListener('input',e=>{S.txt=e.target.value;update(true)});
 // remove a plain background by flood-filling from the image edges, so white inside the logo stays
 function cutBackground(img, tol){
@@ -316,13 +325,6 @@ seg($('bgMode'),'bm',[{v:'all',l:'Remove everywhere'},{v:'edge',l:'Keep white in
 $('fitBtns').addEventListener('change',e=>{ if(e.target.id==='fit0'){ setSize(100); setY(0); } else { setSize(150); setY(0); } e.target.checked=false; });
 $('qty').addEventListener('input',e=>{ const v=Math.round(+e.target.value); const bad=!(v>=1000); $('qtyErr').hidden=!bad; if(!bad){ S.qty=v; renderPrice(); } });
 
-const lim = {w:[6,24],h:[6,24],d:[0,14]};
-['w','h','d'].forEach(k=>{
-  const set = v => { v=parseFloat(v); if(isNaN(v)) return; S[k]=Math.min(lim[k][1],Math.max(lim[k][0],v)); syncSize(k); update(true); };
-  $(k).addEventListener('change',e=>set(e.target.value));
-  $(k+'r').addEventListener('input',e=>set(e.target.value));
-});
-function syncSize(skip){ ['w','h','d'].forEach(k=>{ if(k!==skip) $(k).value=S[k]; $(k+'r').value=S[k]; }); }
 
 // ---------- price ----------
 const inr = n => '₹' + n.toLocaleString('en-IN',{maximumFractionDigits: n<1000?2:0, minimumFractionDigits: n<1000?2:0});
@@ -525,8 +527,8 @@ function update(rebuild){
 }
 
 // ---------- quotation PDF ----------
-const CNAME = {'#1E3FC4':'Blue','#2335B5':'Royal blue','#1C8FE0':'Sky blue','#D81E1E':'Red','#F5C800':'Yellow','#F07D1A':'Orange','#8BC63E':'Parrot green','#E3196B':'Pink','#5B2C9E':'Purple','#1A1A1A':'Black','#FFFFFF':'White'};
-const cname = c => CNAME[c] || c;
+const CNAME = {'#1E3FC4':'Blue','#2335B5':'Royal blue','#1C8FE0':'Sky blue','#D81E1E':'Red','#F5C800':'Yellow','#F07D1A':'Orange','#8BC63E':'Parrot green','#E3196B':'Pink','#5B2C9E':'Purple','#1A1A1A':'Black','#FFFFFF':'White','#8A8D93':'Grey','#C4C7CD':'Silver'};
+const cname = c => CNAME[c] || ('Custom '+c.toUpperCase());
 const dlP = (window.claude && window.claude.use) ? window.claude.use('downloads').catch(()=>null) : Promise.resolve(null);
 function bagSnapshot(){
   if(!renderer) return null;
@@ -645,36 +647,42 @@ $('makeQuote').addEventListener('click', async ()=>{
 });
 
 function renderAdmin(){
-  $('rtBody').innerHTML = R.refs.map((r,i)=>`<tr data-i="${i}">${['w','h','d','gsm'].map(k=>`<td><input type="number" step="0.5" data-k="${k}" value="${r[k]}" aria-label="${k}"></td>`).join('')}${[0,1,2].map(t=>`<td><input type="number" step="0.25" data-t="${t}" value="${r.p[t]}" aria-label="price ${TIERS[t].l}"></td>`).join('')}<td class="g">${grams(r).toFixed(1)}</td><td><button type="button" class="link" data-del="${i}">Remove</button></td></tr>`).join('');
+  $('rtBody').innerHTML = R.refs.map((r,i)=>`<tr data-i="${i}">${['w','h','d'].map(k=>`<td><input type="number" step="0.5" min="0" data-k="${k}" value="${r[k]||''}" aria-label="${k}"></td>`).join('')}${[0,1,2].map(t=>`<td><input type="number" step="0.05" min="0" data-t="${t}" value="${r.p[t]||''}" aria-label="price ${TIERS[t].l}"></td>`).join('')}<td class="g">${grams(r).toFixed(1)} g</td><td><button type="button" class="link del" data-del="${i}">Delete</button></td></tr>`).join('');
   $('perGram').value = typeof R.perGram==='number' ? R.perGram : '';
-  $('lamPct').value = R.laminatedPct; $('printSide').value = R.printPerSide;
+  $('printSide').value = R.printPerSide;
   renderAdminInfo();
 }
 function renderAdminInfo(){
   const refs = R.refs.filter(r=>r.w>0&&r.p).map(r=>({...r,g:grams(r)}));
   const t = tierIdx(S.qty);
   if($('kAuto')) $('kAuto').textContent = refs.length ? `auto from the list: ₹${slope(refs,t).toFixed(3)}/g at ${TIERS[t].l}` : '';
-  document.querySelectorAll('#rtBody tr').forEach(tr=>{ const r=R.refs[+tr.dataset.i]; if(r) tr.querySelector('.g').textContent=grams(r).toFixed(1); });
+  document.querySelectorAll('#rtBody tr').forEach(tr=>{ const r=R.refs[+tr.dataset.i]; if(r){ tr.querySelector('.g').textContent=grams(r).toFixed(1)+' g'; tr.classList.toggle('bad', !(r.w>0&&r.h>0&&r.p.every(v=>v>0))); } });
 }
 $('rtBody').addEventListener('input',e=>{
   const tr=e.target.closest('tr'); if(!tr) return; const r=R.refs[+tr.dataset.i]; const v=parseFloat(e.target.value);
   if(isNaN(v)) return;
   if(e.target.dataset.k) r[e.target.dataset.k]=v; else r.p[+e.target.dataset.t]=v;
-  saveRates(); renderPrice();
+  saveRates(); renderSizes(); update(true);
 });
-$('rtBody').addEventListener('click',e=>{ const i=e.target.dataset.del; if(i===undefined) return; R.refs.splice(+i,1); saveRates(); renderAdmin(); renderPrice(); });
-$('addRef').addEventListener('click',()=>{ R.refs.push({w:S.w,h:S.h,d:S.d,gsm:S.gsm,p:[0,0,0]}); saveRates(); renderAdmin(); });
+$('rtBody').addEventListener('click',e=>{ const b=e.target.closest('[data-del]'); if(!b) return;
+  if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Sure?'; setTimeout(()=>{ if(b.isConnected){ b.dataset.sure=''; b.textContent='Delete'; } },3000); return; }
+  R.refs.splice(+b.dataset.del,1); saveRates(); renderAdmin(); renderSizes(); update(true); });
+$('addRef').addEventListener('click',()=>{ R.refs.push({w:0,h:0,d:0,gsm:100,p:[0,0,0]}); saveRates(); renderAdmin(); const rows=$('rtBody').rows; rows[rows.length-1].querySelector('input').focus(); });
 $('perGram').addEventListener('input',e=>{ const v=parseFloat(e.target.value); R.perGram = v>0 ? v : null; saveRates(); renderPrice(); });
-$('lamPct').addEventListener('input',e=>{ const v=parseFloat(e.target.value); if(v>=0){ R.laminatedPct=v; saveRates(); renderPrice(); } });
 $('printSide').addEventListener('input',e=>{ const v=parseFloat(e.target.value); if(v>=0){ R.printPerSide=v; saveRates(); renderPrice(); } });
-$('resetRates').addEventListener('click',()=>{ R=JSON.parse(JSON.stringify(DEFAULT_RATES)); saveRates(); renderAdmin(); renderPrice(); $('copyMsg').textContent='Back to the list prices.'; });
+$('resetRates').addEventListener('click',()=>{ R=JSON.parse(JSON.stringify(DEFAULT_RATES)); saveRates(); renderAdmin(); renderSizes(); update(true); $('copyMsg').textContent='Back to the list prices.'; });
 $('copyRates').addEventListener('click',async()=>{
   const txt = JSON.stringify(R,null,1); const out=$('ratesOut'); out.value=txt; out.hidden=false;
   try { await navigator.clipboard.writeText(txt); $('copyMsg').textContent='Copied. Paste it in the chat to put these rates on the site.'; }
   catch(e){ out.select(); $('copyMsg').textContent='Select the text below and copy it.'; }
 });
 
-syncSize();
+const dlg=$('rateDlg');
+const openDlg=()=>{ renderAdmin(); $('copyMsg').textContent=''; $('ratesOut').hidden=true; if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open',''); };
+const closeDlg=()=>{ if(dlg.close) dlg.close(); else dlg.removeAttribute('open'); };
+$('openRates').addEventListener('click',openDlg); $('closeRates').addEventListener('click',closeDlg); $('doneRates').addEventListener('click',closeDlg);
+dlg.addEventListener('click',e=>{ if(e.target===dlg) closeDlg(); });
+renderSizes();
 renderAdmin();
 update(false);
 try {

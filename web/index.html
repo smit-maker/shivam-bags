@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shivam Bags Configurator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -98,6 +99,8 @@ dialog::backdrop{background:rgba(10,12,20,.45)}
 .rt .del{color:#c0262d}
 .rt tr.bad input{border-color:#c0262d}
 .scroll{overflow-x:auto}
+.db{flex:1;min-height:0;display:block}
+.db>*{margin:0 0 14px}
 .rt{border-collapse:collapse;font-size:14px;min-width:700px;width:100%}
 .rt th{text-align:left;font-weight:600;color:var(--mute);padding:6px 4px;white-space:nowrap}
 .rt td{padding:4px}
@@ -108,6 +111,7 @@ dialog::backdrop{background:rgba(10,12,20,.45)}
 .btn2{border:1px solid var(--blue);color:var(--blue);background:var(--bg);border-radius:8px;padding:9px 14px;font:600 15px Figtree,sans-serif;cursor:pointer;min-height:44px}
 .agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 #ratesOut{width:100%;font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink)}
+@media(max-width:640px){.rt,.rt tbody{display:block;min-width:0;width:100%}.rt thead{display:none}.rt input{min-width:0}.rt tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 10px;border-radius:10px;margin-bottom:10px;background:var(--panel)}.rt td{display:grid;gap:3px;padding:0}.rt td::before{content:attr(data-l);font-size:12px;color:var(--mute)}.rt td.dc{align-content:end}.rt td.dc::before{content:''}.rt .g{text-align:left;align-content:end}.dh,.db,.df{padding-left:16px;padding-right:16px}}
 </style>
 
 <div class="wrap">
@@ -655,7 +659,7 @@ $('makeQuote').addEventListener('click', async ()=>{
 });
 
 function renderAdmin(){
-  $('rtBody').innerHTML = R.refs.map((r,i)=>`<tr data-i="${i}">${['w','h','d'].map(k=>`<td><input type="number" step="0.5" min="0" data-k="${k}" value="${r[k]||''}" aria-label="${k}"></td>`).join('')}${[0,1,2].map(t=>`<td><input type="number" step="0.05" min="0" data-t="${t}" value="${r.p[t]||''}" aria-label="price ${TIERS[t].l}"></td>`).join('')}<td class="g">${grams(r).toFixed(1)} g</td><td><button type="button" class="link del" data-del="${i}">Delete</button></td></tr>`).join('');
+  $('rtBody').innerHTML = R.refs.map((r,i)=>`<tr data-i="${i}">${['w','h','d'].map(k=>`<td data-l="${{w:'Width (in)',h:'Height (in)',d:'Side patti (in)'}[k]}"><input type="number" step="0.5" min="0" data-k="${k}" value="${r[k]||''}" aria-label="${k}"></td>`).join('')}${[0,1,2].map(t=>`<td data-l="₹ ${TIERS[t].l} bags"><input type="number" step="0.05" min="0" data-t="${t}" value="${r.p[t]||''}" aria-label="price ${TIERS[t].l}"></td>`).join('')}<td class="g" data-l="Weight">${grams(r).toFixed(1)} g</td><td class="dc"><button type="button" class="link del" data-del="${i}">Delete</button></td></tr>`).join('');
   $('perGram').value = typeof R.perGram==='number' ? R.perGram : '';
   $('printSide').value = R.printPerSide;
   renderAdminInfo();

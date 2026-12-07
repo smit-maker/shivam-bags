@@ -135,6 +135,7 @@ dialog::backdrop{background:rgba(10,12,20,.45)}
         <div class="fixed"><span>Fabric</span><b>Non-woven, 100 GSM</b></div>
         <div class="field"><span>Bag colour</span><div class="sw" id="colors"></div></div>
         <div class="field"><span>Side patti colour</span><div class="seg" id="sideMode"></div><div class="sw" id="sideColors" hidden></div></div>
+        <div class="field"><span>Handle colour</span><div class="seg" id="handleMode"></div><div class="sw" id="handleColors" hidden></div></div>
       </fieldset>
 
       <fieldset>
@@ -226,7 +227,7 @@ let R = JSON.parse(JSON.stringify(DEFAULT_RATES));
 try { const saved = JSON.parse(localStorage.getItem('sb-rates-v2')||'null'); if(saved && Array.isArray(saved.refs)) R = saved; } catch(e){}
 const saveRates = () => { try { localStorage.setItem('sb-rates-v2', JSON.stringify(R)); } catch(e){} };
 const PRESETS = R.refs.map(r=>({n:`${r.w}×${r.h}×${r.d}`,w:r.w,h:r.h,d:r.d}));
-const S = {w:16,h:18,d:5,gsm:100,mat:'nw',color:'#FFFFFF',printed:false,sides:'single',txt:'SHIVAM BAGS',ink:'#1A1A1A',qty:1000,logo:null,logoOrig:null,logoSize:100,logoY:0,bgMode:'all',bgTol:70,sideColor:null};
+const S = {w:16,h:18,d:5,gsm:100,mat:'nw',color:'#FFFFFF',printed:false,sides:'single',txt:'SHIVAM BAGS',ink:'#1A1A1A',qty:1000,logo:null,logoOrig:null,logoSize:100,logoY:0,bgMode:'all',bgTol:70,sideColor:null,handleColor:null};
 
 const seg = (el,name,items,val,on) => {
   el.innerHTML = items.map((it,i)=>`<input type="radio" name="${name}" id="${name}${i}" value="${it.v}" ${String(it.v)===String(val)?'checked':''}><label for="${name}${i}">${it.l}</label>`).join('');
@@ -260,6 +261,13 @@ seg($('sideMode'),'sm',[{v:'same',l:'Same as bag'},{v:'diff',l:'Different colour
 });
 swatches($('sideColors'),COLORS,'#1A1A1A',c=>{S.sideColor=c;update(true)});
 withCustom($('sideColors'),'sideCustom',c=>{S.sideColor=c;update(true)});
+seg($('handleMode'),'hm',[{v:'same',l:'Same as bag'},{v:'diff',l:'Different colour'}],'same',v=>{
+  $('handleColors').hidden = v!=='diff';
+  const on=$('handleColors').querySelector('[aria-pressed=true]');
+  S.handleColor = v==='diff' ? (on ? (on.dataset.c || $('handleCustom').value.toUpperCase()) : '#1A1A1A') : null; update(true);
+});
+swatches($('handleColors'),COLORS,'#1A1A1A',c=>{S.handleColor=c;update(true)});
+withCustom($('handleColors'),'handleCustom',c=>{S.handleColor=c;update(true)});
 swatches($('inks'),INKS,S.ink,c=>{S.ink=c;update(true)});
 $('txt').addEventListener('input',e=>{S.txt=e.target.value;update(true)});
 // remove a plain background by flood-filling from the image edges, so white inside the logo stays
@@ -471,8 +479,8 @@ function buildBag(){
   for(let i=0;i<=5;i++) pts.push([-gap/2, -att+att*i/5]);
   for(let i=1;i<48;i++){ const t=Math.PI*i/48; pts.push([-gap/2*Math.cos(t), rise*Math.sin(t)]); }
   for(let i=0;i<=5;i++) pts.push([gap/2, -att*i/5]);
-  const hMat = mat(fabricCanvas(1.25,20,S.color,'',S.ink,false));
-  const patchTex = (()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.fillStyle=S.color; g.fillRect(0,0,64,64); g.strokeStyle='rgba(0,0,0,.35)'; g.lineWidth=2; g.setLineDash([4,3]); g.strokeRect(6,6,52,52); g.beginPath(); g.moveTo(6,6); g.lineTo(58,58); g.moveTo(58,6); g.lineTo(6,58); g.stroke(); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t; })();
+  const hCol = S.handleColor||S.color, hMat = mat(fabricCanvas(1.25,20,hCol,'',S.ink,false));
+  const patchTex = (()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.fillStyle=hCol; g.fillRect(0,0,64,64); g.strokeStyle='rgba(0,0,0,.35)'; g.lineWidth=2; g.setLineDash([4,3]); g.strokeRect(6,6,52,52); g.beginPath(); g.moveTo(6,6); g.lineTo(58,58); g.moveTo(58,6); g.lineTo(6,58); g.stroke(); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t; })();
   [1,-1].forEach(s=>{
     const hm = new THREE.Mesh(ribbon(pts,1.25*U), hMat);
     const piv = new THREE.Group(); piv.position.set(0,H,s*(D/2+0.006)); piv.rotation.x = s*0.2; piv.add(hm);
@@ -576,14 +584,14 @@ function makePdf(C){
   const top = y; doc.setFillColor(...SOFT); doc.roundedRect(16,top,68,68,3,3,'F');
   const snap = bagSnapshot(); if(snap) doc.addImage(snap,'PNG',18,top+2,64,64);
   ink(); font('bold',11.5); doc.text('Bag details',98,top+4);
-  const spec = [['Bag type','Non-woven, loop handle'],['Size (W x H x patti)',sizeL],['Material',S.mat==='lam'?'Laminated non-woven':'Non-woven (PP)'],['GSM',String(S.gsm)],['Bag colour',cname(S.color)],['Side patti colour',S.sideColor?cname(S.sideColor):'Same as bag'],['Printing',printL]];
+  const spec = [['Bag type','Non-woven, loop handle'],['Size (W x H x patti)',sizeL],['Material',S.mat==='lam'?'Laminated non-woven':'Non-woven (PP)'],['GSM',String(S.gsm)],['Bag colour',cname(S.color)],['Side patti colour',S.sideColor?cname(S.sideColor):'Same as bag'],['Handle colour',S.handleColor?cname(S.handleColor):'Same as bag'],['Printing',printL]];
   if(S.printed && S.txt.trim()) spec.push(['Print text', S.txt.trim()]);
   if(S.printed && S.logo) spec.push(['Logo','Customer logo, as below']);
   let sy = top+12;
   spec.forEach(([k,v])=>{
     mute(); font('normal',9); doc.text(k,98,sy);
     ink(); font('bold',10); const vv = doc.splitTextToSize(v,52); doc.text(vv,142,sy);
-    if(k==='Bag colour'||k==='Side patti colour'){ const c=new THREE.Color(k==='Bag colour'?S.color:(S.sideColor||S.color)); doc.setFillColor(c.r*255,c.g*255,c.b*255); doc.setDrawColor(...LINE); doc.circle(139,sy-1.3,1.8,'FD'); }
+    if(k==='Bag colour'||k==='Side patti colour'||k==='Handle colour'){ const c=new THREE.Color(k==='Bag colour'?S.color:k==='Handle colour'?(S.handleColor||S.color):(S.sideColor||S.color)); doc.setFillColor(c.r*255,c.g*255,c.b*255); doc.setDrawColor(...LINE); doc.circle(139,sy-1.3,1.8,'FD'); }
     sy += 4.6*vv.length + 2.2;
   });
   const lg = S.printed ? logoPng() : null;
@@ -594,7 +602,7 @@ function makePdf(C){
   doc.setFillColor(...SOFT); doc.rect(16,y,178,9,'F');
   ink(); font('bold',9.5); doc.text('Description',19,y+6); doc.text('Qty',130,y+6,{align:'right'}); doc.text('Rate / bag',162,y+6,{align:'right'}); doc.text('Amount',191,y+6,{align:'right'});
   y += 13; font('normal',10);
-  const desc = doc.splitTextToSize(`Non-woven loop handle bag, ${sizeL}, ${S.gsm} GSM, ${cname(S.color).toLowerCase()}${S.sideColor?' with '+cname(S.sideColor).toLowerCase()+' side patti':''}, ${printL.toLowerCase()}${S.mat==='lam'?', laminated':''}`, 96);
+  const desc = doc.splitTextToSize(`Non-woven loop handle bag, ${sizeL}, ${S.gsm} GSM, ${cname(S.color).toLowerCase()}${S.sideColor?', '+cname(S.sideColor).toLowerCase()+' side patti':''}${S.handleColor?', '+cname(S.handleColor).toLowerCase()+' handles':''}, ${printL.toLowerCase()}${S.mat==='lam'?', laminated':''}`, 96);
   doc.text(desc,19,y); doc.text(S.qty.toLocaleString('en-IN'),130,y,{align:'right'}); doc.text(rs(p.each),162,y,{align:'right'}); doc.text(rs(p.total),191,y,{align:'right'});
   y += 5*desc.length + 2; doc.line(16,y,194,y); y += 7;
   font('bold',12); doc.text('Total',130,y,{align:'right'}); doc.setTextColor(...BLUE); font('bold',14); doc.text(rs(p.total),191,y,{align:'right'});

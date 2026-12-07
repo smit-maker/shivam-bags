@@ -14,6 +14,12 @@ _(कोड जुड़ने पर अपडेट होगा)_
 
 _(सेटअप के निर्देश जल्द आएँगे)_
 
+## Live preview
+
+- Claude artifact (shared from claude.ai).
+- GitHub Pages: turn on Settings → Pages → Branch `main`, folder `/ (root)`.
+  The site then opens at https://smit-maker.github.io/shivam-bags/
+
 ## Status
 
 🚧 काम शुरू हो रहा है।

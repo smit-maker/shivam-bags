@@ -140,9 +140,9 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px}
             <div class="up"><label class="upbtn" for="logo">Upload logo</label><input type="file" id="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml"><img id="logoThumb" alt="Logo preview" hidden><span id="logoName">No logo yet. Any JPG or PNG works; the background is removed for you.</span><button type="button" class="link" id="logoClear" hidden>Remove</button></div>
           </div>
           <div id="logoOpts" class="dis" style="display:grid;gap:12px">
-            <label class="chk"><input type="checkbox" id="bgOn" checked> Remove logo background</label>
-            <div class="row"><label for="bgTol">Background removal strength<small>raise it if a light edge is left around the logo</small></label><div class="num"><input id="bgTolN" type="number" min="5" max="120" step="5" value="45"></div><input class="sl" type="range" id="bgTol" min="5" max="120" step="5" value="45" aria-label="Background removal strength slider"></div>
-            <div class="row"><label for="logoSize">Logo size<small>200% fills the whole print area</small></label><div class="num"><input id="logoSizeN" type="number" min="30" max="200" step="5" value="100"><span>%</span></div><input class="sl" type="range" id="logoSize" min="30" max="200" step="5" value="100" aria-label="Logo size slider"></div>
+            <div class="field"><span>Logo background</span><div class="seg" id="bgMode"></div></div>
+            <div class="row"><label for="bgTol">Background removal strength<small>raise it if light marks or a pattern are left behind</small></label><div class="num"><input id="bgTolN" type="number" min="5" max="150" step="5" value="70"></div><input class="sl" type="range" id="bgTol" min="5" max="150" step="5" value="70" aria-label="Background removal strength slider"></div>
+            <div class="row"><label for="logoSize">Logo size<small>150% or more fills the whole print area</small></label><div class="num"><input id="logoSizeN" type="number" min="30" max="200" step="5" value="100"><span>%</span></div><input class="sl" type="range" id="logoSize" min="30" max="200" step="5" value="100" aria-label="Logo size slider"></div>
             <div class="row"><label for="logoY">Logo position<small>move it up or down on the bag</small></label><div class="num"><input id="logoYN" type="number" min="-40" max="40" step="2" value="0"><span>%</span></div><input class="sl" type="range" id="logoY" min="-40" max="40" step="2" value="0" aria-label="Logo position slider"></div>
             <div class="seg" id="fitBtns"><input type="radio" name="fit" id="fit0"><label for="fit0">Fit nicely</label><input type="radio" name="fit" id="fit1"><label for="fit1">Fill print area</label></div>
           </div>
@@ -229,7 +229,7 @@ let R = JSON.parse(JSON.stringify(DEFAULT_RATES));
 try { const saved = JSON.parse(localStorage.getItem('sb-rates-v2')||'null'); if(saved && Array.isArray(saved.refs)) R = saved; } catch(e){}
 const saveRates = () => { try { localStorage.setItem('sb-rates-v2', JSON.stringify(R)); } catch(e){} };
 const PRESETS = R.refs.map(r=>({n:`${r.w}×${r.h}×${r.d}`,w:r.w,h:r.h,d:r.d}));
-const S = {w:16,h:18,d:5,gsm:100,mat:'nw',color:'#FFFFFF',printed:false,sides:'single',txt:'SHIVAM BAGS',ink:'#1A1A1A',qty:1000,logo:null,logoOrig:null,logoSize:100,logoY:0,bgOn:true,bgTol:45,sideColor:null};
+const S = {w:16,h:18,d:5,gsm:100,mat:'nw',color:'#FFFFFF',printed:false,sides:'single',txt:'SHIVAM BAGS',ink:'#1A1A1A',qty:1000,logo:null,logoOrig:null,logoSize:100,logoY:0,bgMode:'all',bgTol:70,sideColor:null};
 
 const seg = (el,name,items,val,on) => {
   el.innerHTML = items.map((it,i)=>`<input type="radio" name="${name}" id="${name}${i}" value="${it.v}" ${String(it.v)===String(val)?'checked':''}><label for="${name}${i}">${it.l}</label>`).join('');
@@ -259,7 +259,7 @@ function cutBackground(img, tol){
   const W=Math.max(1,Math.round(iw*k)), H=Math.max(1,Math.round(ih*k));
   const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
   g.drawImage(img,0,0,W,H);
-  if(!S.bgOn) return c;
+  if(S.bgMode==='off') return c;
   let id; try { id=g.getImageData(0,0,W,H); } catch(e){ return c; }
   const d=id.data, N=W*H;
   // background colour = most common colour among the border pixels
@@ -273,13 +273,18 @@ function cutBackground(img, tol){
   for(let x=0;x<W;x++){ scan(x); scan((H-1)*W+x); } for(let y=0;y<H;y++){ scan(y*W); scan(y*W+W-1); }
   r/=n; gg/=n; b/=n;
   const dist=i=>Math.hypot(d[i*4]-r,d[i*4+1]-gg,d[i*4+2]-b);
+  if(S.bgMode==='all'){ // drop every background-coloured pixel, like a print that only lays down ink
+    for(let i=0;i<N;i++){ const t=Math.min(1,Math.max(0,(dist(i)-tol)/50)); d[i*4+3]=Math.round(d[i*4+3]*t); }
+  }
   const seen=new Uint8Array(N), stack=[];
+  if(S.bgMode!=='all'){
   const push=i=>{ if(!seen[i] && (d[i*4+3]<30 || dist(i)<=tol)){ seen[i]=1; stack.push(i); } };
   for(let x=0;x<W;x++){ push(x); push((H-1)*W+x); } for(let y=0;y<H;y++){ push(y*W); push(y*W+W-1); }
   while(stack.length){ const i=stack.pop(), x=i%W, y=(i/W)|0; d[i*4+3]=0;
     if(x>0) push(i-1); if(x<W-1) push(i+1); if(y>0) push(i-W); if(y<H-1) push(i+W); }
+  }
   // soften the edge: pixels touching the removed area fade by how close they are to the background
-  for(let i=0;i<N;i++){ if(seen[i]) continue; const x=i%W, y=(i/W)|0;
+  if(S.bgMode!=='all') for(let i=0;i<N;i++){ if(seen[i]) continue; const x=i%W, y=(i/W)|0;
     if((x>0&&seen[i-1])||(x<W-1&&seen[i+1])||(y>0&&seen[i-W])||(y<H-1&&seen[i+W])){ const t=Math.min(1,Math.max(0,(dist(i)-tol)/(tol*1.5))); d[i*4+3]=Math.round(d[i*4+3]*(0.25+0.75*t)); } }
   // trim the empty margin so "size" means the logo itself
   let x0=W,y0=H,x1=-1,y1=-1; for(let i=0;i<N;i++){ if(d[i*4+3]>20){ const x=i%W,y=(i/W)|0; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
@@ -307,8 +312,8 @@ const pair=(id,lo,hi,def,key,after)=>{ const set=v=>{ v=Math.min(hi,Math.max(lo,
 const setSize = pair('logoSize',30,200,100,'logoSize');
 const setY = pair('logoY',-40,40,0,'logoY');
 let tolTimer=0; pair('bgTol',5,120,45,'bgTol',()=>{ clearTimeout(tolTimer); tolTimer=setTimeout(()=>{ processLogo(); update(true); },120); });
-$('bgOn').addEventListener('change',e=>{ S.bgOn=e.target.checked; processLogo(); update(true); });
-$('fitBtns').addEventListener('change',e=>{ if(e.target.id==='fit0'){ setSize(100); setY(0); } else { setSize(200); setY(0); } e.target.checked=false; });
+seg($('bgMode'),'bm',[{v:'all',l:'Remove everywhere'},{v:'edge',l:'Keep white inside logo'},{v:'off',l:'Keep as is'}],'all',v=>{ S.bgMode=v; $('bgTol').closest('.row').classList.toggle('dis',v==='off'); processLogo(); update(true); });
+$('fitBtns').addEventListener('change',e=>{ if(e.target.id==='fit0'){ setSize(100); setY(0); } else { setSize(150); setY(0); } e.target.checked=false; });
 $('qty').addEventListener('input',e=>{ const v=Math.round(+e.target.value); const bad=!(v>=1000); $('qtyErr').hidden=!bad; if(!bad){ S.qty=v; renderPrice(); } });
 
 const lim = {w:[6,24],h:[6,24],d:[0,14]};
@@ -395,7 +400,7 @@ function fabricCanvas(wIn,hIn,color,printText,ink,stitchTop,logo){
   let box = null;
   if(logo){
     const iw = logo.naturalWidth||logo.width||300, ih = logo.naturalHeight||logo.height||300;
-    const k = S.logoSize/100, maxW = AW*Math.min(1, 0.5*k), maxH = (AH-textH-gap)*Math.min(1, 0.5*k);
+    const k = S.logoSize/100, maxW = AW*Math.min(1, 0.68*k), maxH = (AH-textH-gap)*Math.min(1, 0.68*k);
     const f = Math.min(maxW/iw, maxH/ih), lw = iw*f, lh = ih*f;
     const free = AH - lh - textH - gap;                       // room left to move the logo up or down
     let y0 = top + free/2 + (S.logoY/100)*AH;

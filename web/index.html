@@ -194,8 +194,7 @@ const DEFAULT_RATES = {
   refs: [
     {w:9, h:10,d:4,gsm:100,p:[12,11.5,11]},
     {w:10,h:12,d:4,gsm:100,p:[14,13.5,13]},
-    {w:12,h:14,d:4,gsm:100,p:[16.5,16,15.5]},
-    {w:15,h:17,d:5,gsm:100,p:[18.5,18,17.5]},
+    {w:12,h:14,d:4,gsm:100,p:[16.5,16,15.85]},
     {w:16,h:18,d:5,gsm:100,p:[17,16.5,16]},
     {w:17,h:14,d:5,gsm:100,p:[23.25,22.75,22.25]}
   ],
@@ -205,8 +204,8 @@ const DEFAULT_RATES = {
 };
 const TIERS = [{q:1000,l:'1,000'},{q:2000,l:'2,000'},{q:5000,l:'5,000+'}];
 let R = JSON.parse(JSON.stringify(DEFAULT_RATES));
-try { const saved = JSON.parse(localStorage.getItem('sb-rates')||'null'); if(saved && Array.isArray(saved.refs)) R = saved; } catch(e){}
-const saveRates = () => { try { localStorage.setItem('sb-rates', JSON.stringify(R)); } catch(e){} };
+try { const saved = JSON.parse(localStorage.getItem('sb-rates-v2')||'null'); if(saved && Array.isArray(saved.refs)) R = saved; } catch(e){}
+const saveRates = () => { try { localStorage.setItem('sb-rates-v2', JSON.stringify(R)); } catch(e){} };
 const PRESETS = R.refs.map(r=>({n:`${r.w}×${r.h}×${r.d}`,w:r.w,h:r.h,d:r.d}));
 const S = {w:16,h:18,d:5,gsm:100,mat:'nw',color:'#FFFFFF',printed:false,sides:'single',txt:'SHIVAM BAGS',ink:'#1A1A1A',qty:1000,logo:null,logoSize:70,sideColor:null};
 
